@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<!-- 本阶段只针对 PC 端，但仍保留 viewport，便于后续移动端适配 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="UrMap of CUHK-SZ v0.11 —— 校园通勤路径规划原型（手绘曲线路径 + 幸福度个性化 + OR 图导出）">
+<title>UrMap · 校园导航方案对比</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 应用容器：地图 → 标点 → 菜单 → 小窗 -->
+<div id="app">
+
+  <!-- ---------- 地图视口：承载底图、缩放平移、标点层、路线层 ---------- -->
+  <div id="viewport" class="viewport" aria-label="校园地图 Campus map">
+
+    <!-- map-stage 是唯一被 transform 的容器，尺寸 = 底图原始像素尺寸 -->
+    <div id="map-stage" class="map-stage">
+      <!-- 底图：深色主题下由 CSS 加 filter:brightness(.85) 减轻刺眼 -->
+      <img id="map-image" class="map-image" src="assets/map.jpg" alt="校园底图 Campus base map" draggable="false">
+
+      <!-- 路线叠加层（SVG，坐标系 = 图片原始像素；默认空，等算法端数据） -->
+      <svg id="route-layer" class="route-layer" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+
+      <!-- 导航方案层（SVG，Pareto 多方案叠加；独立于路线层） -->
+      <svg id="nav-layer" class="route-layer nav-layer" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+
+      <!-- 标点层（POI 毛玻璃胶囊，坐标 = 图片原始像素；按 1/zoom 反向缩放保持屏幕尺寸恒定） -->
+      <div id="poi-layer" class="poi-layer"></div>
+
+      <!-- 导航起终点徽标层（起/终，屏幕尺寸恒定） -->
+      <div id="nav-od-layer" class="nav-od-layer"></div>
+    </div>
+
+  </div>
+
+  <!-- 常显菜单：个性化／主题、搜索框、缩放 -->
+  <div id="menu" class="menu" aria-hidden="true">
+
+    <!-- 个性化 -->
+    <button id="btn-personalize" class="ctrl-btn menu__item" type="button"
+            title="个性化 Personalize" aria-label="个性化 Personalize">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12.5 20.2H21"/>
+        <path d="M16.6 3.6a2.15 2.15 0 0 1 3.05 3.05L7.9 18.4l-4.2 1.15L4.85 15.3 16.6 3.6Z"/>
+      </svg>
+    </button>
+
+    <!-- 双人模式快捷入口 -->
+    <button id="btn-plan" class="ctrl-btn menu__item" type="button"
+            title="双人路线 Duo route" aria-label="双人路线 Duo route">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="5.5" cy="17.5" r="2.3"/>
+        <circle cx="18.5" cy="6.5" r="2.3"/>
+        <path d="M7.8 17.5h4.7a3 3 0 0 0 3-3V9.5a3 3 0 0 1 3-3"/>
+      </svg>
+    </button>
+
+    <!-- 主题切换 -->
+    <button id="btn-theme" class="ctrl-btn menu__item" type="button"
+            title="切换主题 Toggle theme" aria-label="切换主题 Toggle theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.6 14.2A8.6 8.6 0 0 1 9.8 3.4a8.6 8.6 0 1 0 10.8 10.8Z"/>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.6"/>
+        <path d="M12 2.2v2.1M12 19.7v2.1M2.2 12h2.1M19.7 12h2.1M5.1 5.1l1.5 1.5M17.4 17.4l1.5 1.5M18.9 5.1l-1.5 1.5M6.6 17.4l-1.5 1.5"/>
+      </svg>
+    </button>
+
+    <!-- 底部：居中胶囊搜索框（约占视口宽 75%，两侧留空；只读展示，点击打开搜索小窗） -->
+    <div id="searchbar" class="searchbar menu__item" role="button" tabindex="0"
+         title="搜索地点 Search a place">
+      <span class="searchbar__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10.8" cy="10.8" r="6.8"/>
+          <path d="m20 20-4.2-4.2"/>
+        </svg>
+      </span>
+      <input id="search-input" class="searchbar__input" type="text" readonly
+             placeholder="搜索地点 Search a place…" aria-label="搜索地点 Search a place">
+    </div>
+
+    <!-- 底部搜索条右侧：导航方案对比 Routes -->
+    <button id="btn-routes" class="ctrl-btn menu__item routes-entry" type="button"
+            title="路线方案 Routes" aria-label="路线方案 Routes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 18.5c4.2 0 4.2-13 8.4-13s4.2 13 8.4 13"/>
+        <path d="M4 5.5c4.2 0 4.2 13 8.4 13s4.2-13 8.4-13"/>
+      </svg>
+    </button>
+
+    <!-- 右下角缩放钮上方：回到路线 Fit route -->
+    <button id="btn-fit-route" class="ctrl-btn menu__item fit-entry" type="button"
+            title="回到路线 Fit route" aria-label="回到路线 Fit route">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+      </svg>
+    </button>
+
+    <!-- 右下角：上下排列的 + / − -->
+    <div class="zoom-stack menu__item">
+      <button id="btn-zoom-in" class="ctrl-btn" type="button" title="放大 Zoom in" aria-label="放大 Zoom in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5.2v13.6M5.2 12h13.6"/>
+        </svg>
+      </button>
+      <button id="btn-zoom-out" class="ctrl-btn" type="button" title="缩小 Zoom out" aria-label="缩小 Zoom out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M5.2 12h13.6"/>
+        </svg>
+      </button>
+    </div>
+
+  </div><!-- /#menu -->
+
+  <!-- 高德式路线卡：单人一组、双人两组起终点 -->
+  <div id="nav-status" class="nav-status" aria-hidden="true">
+    <div class="nav-routes">
+      <div class="nav-route">
+        <span class="nav-route__rail" aria-hidden="true"></span>
+        <span class="nav-route__who">人1</span>
+        <div class="nav-route__fields">
+          <button id="nav-origin-field" class="nav-field" type="button" data-field="origin"
+                  aria-label="选择起点 Choose origin">
+            <span class="nav-field__dot nav-field__dot--origin" aria-hidden="true"></span>
+            <span id="nav-origin-text" class="nav-field__text is-placeholder">起点 · 点击选择</span>
+            <span class="nav-field__tag">起</span>
+          </button>
+          <div class="nav-route__divider" aria-hidden="true"></div>
+          <button id="nav-dest-field" class="nav-field" type="button" data-field="dest"
+                  aria-label="选择终点 Choose destination">
+            <span class="nav-field__dot nav-field__dot--dest" aria-hidden="true"></span>
+            <span id="nav-dest-text" class="nav-field__text is-placeholder">终点 · 点击选择</span>
+            <span class="nav-field__tag">终</span>
+          </button>
+        </div>
+        <button id="btn-nav-swap" class="nav-route__swap" type="button"
+                title="交换起终点 Swap" aria-label="交换起终点 Swap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.5 4.5v15M7.5 4.5 4.6 7.4M7.5 4.5l2.9 2.9"/>
+            <path d="M16.5 19.5v-15M16.5 19.5l-2.9-2.9M16.5 19.5l2.9-2.9"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="nav-route nav-route--p2">
+        <span class="nav-route__rail" aria-hidden="true"></span>
+        <span class="nav-route__who">人2</span>
+        <div class="nav-route__fields">
+          <button id="nav-origin2-field" class="nav-field" type="button" data-field="origin2"
+                  aria-label="选择第二人起点 Choose person 2 origin">
+            <span class="nav-field__dot nav-field__dot--origin2" aria-hidden="true"></span>
+            <span id="nav-origin2-text" class="nav-field__text is-placeholder">起点 · 点击选择</span>
+            <span class="nav-field__tag">起</span>
+          </button>
+          <div class="nav-route__divider" aria-hidden="true"></div>
+          <button id="nav-dest2-field" class="nav-field" type="button" data-field="dest2"
+                  aria-label="选择第二人终点 Choose person 2 destination">
+            <span class="nav-field__dot nav-field__dot--dest2" aria-hidden="true"></span>
+            <span id="nav-dest2-text" class="nav-field__text is-placeholder">终点 · 点击选择</span>
+            <span class="nav-field__tag">终</span>
+          </button>
+        </div>
+        <button id="btn-nav-swap2" class="nav-route__swap" type="button"
+                title="交换第二人起终点 Swap person 2" aria-label="交换第二人起终点 Swap person 2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.5 4.5v15M7.5 4.5 4.6 7.4M7.5 4.5l2.9 2.9"/>
+            <path d="M16.5 19.5v-15M16.5 19.5l-2.9-2.9M16.5 19.5l2.9-2.9"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <span id="nav-status-hint" class="nav-status__hint"></span>
+      <div class="nav-actions__row">
+        <span class="nav-status__budget" title="时间预算 Time budget">
+          <input id="nav-t0" class="nav-status__input" type="number" min="5" max="180" step="1"
+                 value="60" aria-label="时间预算（分钟）"> min
+        </span>
+        <span class="nav-status__modes" role="group" aria-label="规划模式">
+          <button id="btn-mode-solo" class="nav-status__btn nav-status__btn--mode is-active" type="button">单人 Solo</button>
+          <button id="btn-mode-duo" class="nav-status__btn nav-status__btn--mode" type="button">双人 Duo</button>
+        </span>
+        <button id="btn-nav-plan" class="nav-status__btn nav-status__btn--main" type="button" disabled>规划 Route</button>
+        <button id="btn-nav-clear" class="nav-status__btn" type="button">清除 Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 选点确认条：右键选点后立即浮现，告诉用户已设为起点/终点及下一步 -->
+  <div id="nav-confirm" class="nav-confirm" role="status" aria-live="polite"></div>
+
+  <!-- 个性化 Personalize（侧小窗） -->
+  <aside id="win-personalize" class="win win--side" data-win="personalize" data-dock="right"
+         aria-hidden="true" aria-label="个性化 Personalize">
+    <div class="win__handle" data-win-handle aria-hidden="true"></div>
+    <header class="win__head">
+      <h2 class="win__title">个性化<span class="win__title-en">Personalize</span></h2>
+      <button class="win__close icon-btn" type="button" data-win-close
+              title="关闭 Close" aria-label="关闭 Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="m6.2 6.2 11.6 11.6M17.8 6.2 6.2 17.8"/>
+        </svg>
+      </button>
+    </header>
+    <div class="win__body">
+      <!-- 个性化：幸福度权重（风景/舒适/共处）+ 全局融洽（多人路线规划用） -->
+      <p class="prefs-intro">
+        出发前调整幸福度各项权重与融洽值——规划时两人同走的那段路取融洽值
+        <span class="prefs-intro__en">Happiness weights &amp; global harmony</span>
+      </p>
+      <!-- 滑杆行：由 js/app.js 按 NavPaths.DIMS 渲染 -->
+      <div id="prefs-list" class="prefs-list" role="group" aria-label="Happiness 维度权重 Weights"></div>
+      <div class="prefs-foot">
+        <button id="prefs-reset" class="prefs-reset" type="button">重置为等权重 Reset</button>
+        <span id="prefs-summary" class="prefs-summary"></span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 搜索 Search（底部小窗，内容由 js/app.js 动态渲染） -->
+  <section id="win-search" class="win win--bottom" data-win="search" data-dock="bottom"
+           aria-hidden="true" aria-label="搜索 Search">
+    <div class="win__handle" data-win-handle aria-hidden="true"></div>
+    <header class="win__head">
+      <h2 class="win__title">搜索<span class="win__title-en">Search</span></h2>
+      <button class="win__close icon-btn" type="button" data-win-close
+              title="关闭 Close" aria-label="关闭 Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="m6.2 6.2 11.6 11.6M17.8 6.2 6.2 17.8"/>
+        </svg>
+      </button>
+    </header>
+    <div class="win__body">
+      <!-- 搜索输入行：图标 + 输入框 + 清空按钮（出现内容时才显示 ×） -->
+      <div class="search-field">
+        <span class="search-field__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10.8" cy="10.8" r="6.8"/>
+            <path d="m20 20-4.2-4.2"/>
+          </svg>
+        </span>
+        <input id="search-field-input" class="search-field__input" type="text"
+               placeholder="输入地点名称，中英文均可 Type a place name…"
+               autocomplete="off" autocapitalize="off" spellcheck="false"
+               aria-label="搜索地点 Search places">
+        <button id="search-clear" class="search-field__clear" type="button" hidden
+                title="清空 Clear" aria-label="清空 Clear">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+               stroke-linecap="round" aria-hidden="true">
+            <path d="m6.2 6.2 11.6 11.6M17.8 6.2 6.2 17.8"/>
+          </svg>
+        </button>
+      </div>
+      <!-- 结果列表：空关键词时显示全部地点；由 app.js 渲染（最多 30 条） -->
+      <div id="search-list" class="search-list" role="listbox" aria-label="搜索结果 Results"></div>
+    </div>
+  </section>
+
+  <!-- 临近地点 Nearby places（底部小窗，内容由 js/app.js 动态渲染） -->
+  <section id="win-pick" class="win win--bottom" data-win="pick" data-dock="bottom"
+           aria-hidden="true" aria-label="附近地点 Nearby places">
+    <div class="win__handle" data-win-handle aria-hidden="true"></div>
+    <header class="win__head">
+      <h2 class="win__title">附近地点<span class="win__title-en">Nearby places</span></h2>
+      <button class="win__close icon-btn" type="button" data-win-close
+              title="关闭 Close" aria-label="关闭 Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="m6.2 6.2 11.6 11.6M17.8 6.2 6.2 17.8"/>
+        </svg>
+      </button>
+    </header>
+    <div class="win__body">
+      <!-- 已选状态：由 app.js 更新 -->
+      <div id="pick-status" class="pick-status">未选择地点 Nothing selected</div>
+      <!-- 检索半径三档（图片像素 150/300/600，米数按 METERS_PER_PX 估算）：由 app.js 更新 is-on -->
+      <div class="pick-toolbar">
+        <span class="pick-toolbar__label">检索半径 Radius</span>
+        <div id="pick-radii" class="pick-radii" role="group" aria-label="检索半径 Radius">
+          <button type="button" data-r="150">≈75 m</button>
+          <button type="button" data-r="300" class="is-on">≈150 m</button>
+          <button type="button" data-r="600">≈300 m</button>
+        </div>
+      </div>
+      <!-- 临近 POI 列表：由 app.js 渲染（最多 8 条，按距离升序） -->
+      <div id="pick-list" class="pick-list"></div>
+    </div>
+  </section>
+
+  <!-- 方案对比 Routes（侧小窗）：由 js/navFlow.js 渲染卡片列表 -->
+  <aside id="win-routes" class="win win--side" data-win="routes" data-dock="right"
+         aria-hidden="true" aria-label="方案对比 Routes">
+    <div class="win__handle" data-win-handle aria-hidden="true"></div>
+    <header class="win__head">
+      <h2 class="win__title">方案对比<span class="win__title-en">Routes</span></h2>
+      <button class="win__close icon-btn" type="button" data-win-close
+              title="关闭 Close" aria-label="关闭 Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="m6.2 6.2 11.6 11.6M17.8 6.2 6.2 17.8"/>
+        </svg>
+      </button>
+    </header>
+    <div class="win__body">
+      <div id="routes-summary" class="routes-summary">—</div>
+      <div id="solo-results" class="solo-results" hidden></div>
+      <div id="duo-results">
+        <div id="routes-list" class="routes-list"></div>
+        <p class="routes-foot">点击卡片切换主选方案 · Click a card to switch</p>
+      </div>
+    </div>
+  </aside>
+
+</div><!-- /#app -->
+
+<!-- ---------- 脚本：按依赖顺序加载，全部为普通 script（无模块、无构建） ---------- -->
+<script src="js/map.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/windows.js"></script>
+<script src="js/pois.js"></script>
+<script src="js/paths.js"></script>
+<script src="js/routeLayer.js"></script>
+<script src="js/navRouteLayer.js"></script>
+<script src="js/fallback-data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/routeHappiness.js"></script>
+<script src="js/navFlow.js"></script>
+</body>
+</html>

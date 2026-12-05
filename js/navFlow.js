@@ -29,6 +29,10 @@
     });
   }
   function num(v, d) { return (typeof v === 'number' && isFinite(v)) ? v : d; }
+  function hiddenName(name) {
+    if (global.Pois && global.Pois.isHiddenName) return global.Pois.isHiddenName(name);
+    return /^p\d+$/i.test(String(name == null ? '' : name).trim());
+  }
   function t0() {
     var el = $('nav-t0');
     var v = el ? parseInt(el.value, 10) : 60;
@@ -146,7 +150,7 @@
   function poiFromName(name) {
     var hit = null;
     (state.graphData && state.graphData.nodes || []).forEach(function (n) {
-      if (n.name === name) hit = { id: n.id, name: n.name, x: n.x, y: n.y };
+      if (n.name === name && !hiddenName(n.name)) hit = { id: n.id, name: n.name, x: n.x, y: n.y };
     });
     return hit;
   }
@@ -224,7 +228,7 @@
   }
 
   function pick(poi) {
-    if (!poi) return;
+    if (!poi || hiddenName(poi.name)) return;
 
     if (state.fieldFocus) {
       var field = state.fieldFocus;
@@ -299,7 +303,7 @@
     ];
     items.forEach(function (item) {
       var poi = item[0];
-      if (!poi) return;
+      if (!poi || hiddenName(poi.name)) return;
       var badge = document.createElement('div');
       badge.className = 'nav-od nav-od--' + item[2];
       badge.dataset.x = poi.x; badge.dataset.y = poi.y;
@@ -503,7 +507,8 @@
     if (!state.graphData || !Array.isArray(nodePath) || !nodePath.length) return '';
     var names = {};
     (state.graphData.nodes || []).forEach(function (n) { names[n.id] = n.name; });
-    return nodePath.map(function (id) { return names[id] || id; }).join(' → ');
+    return nodePath.map(function (id) { return names[id] || id; })
+      .filter(function (nm) { return !hiddenName(nm); }).join(' → ');
   }
 
   function renderSoloPanel(sum) {

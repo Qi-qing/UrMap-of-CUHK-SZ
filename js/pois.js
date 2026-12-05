@@ -49,6 +49,12 @@
    */
   var SEARCH_MAX = 30;
 
+  /** 纯 p+数字命名的中继点：只在路网里参与求解，不参与选点与展示 */
+  var HIDDEN_NAME_RE = /^p\d+$/i;
+  function isHiddenName(name) {
+    return HIDDEN_NAME_RE.test(String(name == null ? '' : name).trim());
+  }
+
   /**
    * 图片像素 → 实际米数 的换算系数（估算距离用）。
    * ⚠ 该系数需按真实地图校准：它取决于底图覆盖的实际范围。
@@ -83,7 +89,9 @@
 
   /* ---------------- 数据 ---------------- */
   function setData(list) {
-    all = Array.isArray(list) ? list.filter(isValidPoi) : [];
+    all = Array.isArray(list)
+      ? list.filter(function (p) { return isValidPoi(p) && !isHiddenName(p && p.name); })
+      : [];
     // 坐标统一转为数字，避免 JSON 里写成字符串
     all = all.map(function (p) {
       return {
@@ -321,6 +329,7 @@
     select: select,
     getSelectedId: getSelectedId,
     setSelectedSilently: setSelectedSilently,
+    isHiddenName: isHiddenName,
     typeLabel: typeLabel,
     NEARBY_RADIUS: NEARBY_RADIUS,
     NEARBY_MAX: NEARBY_MAX,

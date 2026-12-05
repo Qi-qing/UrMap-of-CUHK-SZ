@@ -102,15 +102,6 @@
           "graphNode": ""
         },
         {
-          "id": "p11",
-          "name": "神仙湖",
-          "nameEn": "Fairy Lake",
-          "type": "study",
-          "x": 1247,
-          "y": 918,
-          "graphNode": ""
-        },
-        {
           "id": "p12",
           "name": "科研楼",
           "nameEn": "Research Complex",
@@ -409,9 +400,180 @@
         },
         {
           "id": "p45",
+          "name": "祥波门",
+          "nameEn": "Harmonia Gate",
+          "type": "study",
+          "x": 2498,
+          "y": 1376,
+          "graphNode": ""
+        },
+        {
+          "id": "p46",
+          "name": "音乐学院站",
+          "nameEn": "",
+          "type": "study",
+          "x": 1554,
+          "y": 2030,
+          "graphNode": ""
+        },
+        {
+          "id": "p47",
+          "name": "科研楼体育馆站",
+          "nameEn": "",
+          "type": "study",
+          "x": 1886,
+          "y": 2732,
+          "graphNode": ""
+        },
+        {
+          "id": "p48",
+          "name": "p48",
+          "nameEn": "",
+          "type": "study",
+          "x": 2579,
+          "y": 2753,
+          "graphNode": ""
+        },
+        {
+          "id": "p49",
+          "name": "p49",
+          "nameEn": "",
+          "type": "study",
+          "x": 2383,
+          "y": 2921,
+          "graphNode": ""
+        },
+        {
+          "id": "p50",
+          "name": "p50",
+          "nameEn": "",
+          "type": "study",
+          "x": 3377,
+          "y": 782,
+          "graphNode": ""
+        },
+        {
+          "id": "p51",
+          "name": "p51",
+          "nameEn": "",
+          "type": "study",
+          "x": 3134,
+          "y": 962,
+          "graphNode": ""
+        },
+        {
+          "id": "p52",
+          "name": "p52",
+          "nameEn": "",
+          "type": "study",
+          "x": 2732,
+          "y": 1271,
+          "graphNode": ""
+        },
+        {
+          "id": "p53",
+          "name": "p53",
+          "nameEn": "",
+          "type": "study",
+          "x": 1490,
+          "y": 2387,
+          "graphNode": ""
+        },
+        {
+          "id": "p54",
+          "name": "道远楼东",
+          "nameEn": "",
+          "type": "study",
+          "x": 2556,
+          "y": 3211,
+          "graphNode": ""
+        },
+        {
+          "id": "p55",
+          "name": "逸夫书院站",
+          "nameEn": "",
+          "type": "study",
+          "x": 3264,
+          "y": 2609,
+          "graphNode": ""
+        },
+        {
+          "id": "p56",
+          "name": "p56",
+          "nameEn": "",
+          "type": "study",
+          "x": 2078,
+          "y": 2833,
+          "graphNode": ""
+        },
+        {
+          "id": "p57",
+          "name": "p57",
+          "nameEn": "",
+          "type": "study",
+          "x": 2839,
+          "y": 2841,
+          "graphNode": ""
+        },
+        {
+          "id": "p58",
+          "name": "p58",
+          "nameEn": "",
+          "type": "study",
+          "x": 3711,
+          "y": 3098,
+          "graphNode": ""
+        },
+        {
+          "id": "p59",
+          "name": "p59",
+          "nameEn": "",
+          "type": "study",
+          "x": 4143,
+          "y": 3183,
+          "graphNode": ""
+        },
+        {
+          "id": "p60",
+          "name": "p60",
+          "nameEn": "",
+          "type": "study",
+          "x": 4949,
+          "y": 3377,
+          "graphNode": ""
+        },
+        {
+          "id": "p61",
+          "name": "p61",
+          "nameEn": "",
+          "type": "study",
+          "x": 5272,
+          "y": 3515,
+          "graphNode": ""
+        },
+        {
+          "id": "p62",
+          "name": "p62",
+          "nameEn": "",
+          "type": "study",
+          "x": 6064,
+          "y": 3539,
+          "graphNode": ""
+        },
+        {
+          "id": "p63",
+          "name": "p63",
+          "nameEn": "",
+          "type": "study",
+          "x": 6758,
+          "y": 4097,
+          "graphNode": ""
+        },
+        {
+          "id": "p64",
           "name": "凌道扬纪念园",
-          "nameEn": "Ling Daoyang Memorial Garden",
-          "type": "other",
+          "nameEn": "",
+          "type": "study",
           "x": 4353,
           "y": 2664,
           "graphNode": ""
@@ -2441,24 +2603,6 @@
             {
               "x": 4379,
               "y": 2964
-            }
-          ]
-        },
-        {
-          "id": "r81",
-          "name": "神仙湖→第八书院",
-          "time": 0,
-          "scenery": 10,
-          "comfort": 10,
-          "happiness": 6.7,
-          "points": [
-            {
-              "x": 1247,
-              "y": 918
-            },
-            {
-              "x": 1429,
-              "y": 1644
             }
           ]
         }

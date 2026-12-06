@@ -372,9 +372,12 @@
   function drawSolo(result) {
     if (!result || !global.RouteLayer) return;
     RouteLayer.clear();
-    // 不再按「最快/最幸福/均衡」分色分线型，所有单人方案统一线型。
+    var style = {
+      fastest: { c: '#64748B', d: true }, happiest: { c: '#0F766E', d: false },
+      balanced: { c: '#0284C7', d: false }, best: { c: '#0F766E', d: false }
+    }[result.tag] || { c: '#9C27B0', d: false };
     RouteLayer.drawPolyline(refinedPoints(result), {
-      color: '#0F766E', width: 5, dashed: false, curve: false
+      color: style.c, width: 5, dashed: style.d, curve: false
     });
   }
 
@@ -417,10 +420,11 @@
       return;
     }
     setHint('');
+    var TAG = { fastest: '最快会合', happiest: '最幸福', balanced: '均衡' };
     var routes = res.front.map(function (r, i) {
       return {
         id: 'h' + i,
-        name: '方案 ' + (i + 1),
+        name: TAG[r.tag] || ('Pareto 方案 ' + (i + 1)),
         personA: { timeMin: r.timeMin, happiness: r.happiness },
         personB: { timeMin: r.timeMin, happiness: r.happiness },
         explanation: '总幸福度 H=' + r.H.toFixed(3) + ' · 人1 H1=' + r.H1.toFixed(3) +
@@ -546,6 +550,7 @@
         esc(state.soloResults.reason || '无可行路径') + '</p></article>';
       return;
     }
+    var LABEL = { fastest: '最快', happiest: '最幸福', balanced: '均衡', best: '唯一最优' };
     // 隐藏中继点会让不同走法显示成同一条路径；仅当可见标签仍重复时补中继数，便于区分。
     var labelCount = Object.create(null);
     front.forEach(function (r) {
@@ -555,13 +560,14 @@
     box.innerHTML = '<p class="solo-pareto-note">Pareto 非支配解集 · ' + front.length +
       ' 条（时间更短 ↔ 幸福更高，互不支配，任选其一）</p>' +
       front.map(function (r, i) {
+        var tag = LABEL[r.tag] || '';
         var ratio = Math.min(100, Math.round(r.timeMin / t0() * 100));
         var label = pathLabel(r.nodePath);
         if (labelCount[label] > 1) label += '（经 ' + hiddenNodeCount(r.nodePath) + ' 个中继点）';
-        return '<article class="solo-card' +
+        return '<article class="solo-card ' + (r.tag ? 'solo-card--' + r.tag : 'solo-card--happy') +
           (i === state.soloSel ? ' is-selected' : '') + '" data-solo-index="' + i + '">' +
-          '<header><h3><span class="solo-card__rank">#' + (i + 1) + '</span> 方案 ' + (i + 1) +
-          '</h3></header>' +
+          '<header><h3><span class="solo-card__rank">#' + (i + 1) + '</span> ' + esc(tag || ('方案 ' + (i + 1))) +
+          '</h3>' + (tag ? '<span class="solo-card__tag">' + esc(tag) + '</span>' : '') + '</header>' +
           '<div class="route-card__nums"><div><strong>' + r.timeMin.toFixed(1) + '</strong><span>min</span></div>' +
           '<div><strong>' + r.happiness.toFixed(1) + '</strong><span>幸福度</span></div></div>' +
           '<div class="route-card__bar"><i style="width:' + ratio + '%"></i></div>' +

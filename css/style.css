@@ -2526,6 +2526,21 @@ html[data-theme="dark"] .nav-field__dot--dest2 { background: #F9A8D4; }
   font-weight: 500;
   color: var(--text-faint);
 }
+.solo-card__tag {
+  margin-left: auto;
+  font-size: 10px;
+  color: #FFFFFF;
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: var(--nav-route-1);
+}
+.solo-card--fastest { border-left-color: var(--nav-baseline); }
+.solo-card--fastest .solo-card__tag { background: var(--nav-baseline); }
+.solo-card--happiest { border-left-color: #0F766E; }
+.solo-card--balanced { border-left-color: #0284C7; }
+.solo-card--balanced .solo-card__tag { background: #0284C7; }
+html[data-theme="dark"] .solo-card--happiest { border-left-color: #2DD4BF; }
+
 /* ==========================================================================
  * 选点确认条：右键选点后立即浮现，明确「已设为起点/终点 + 下一步」
  * ========================================================================== */

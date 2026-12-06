@@ -85,6 +85,8 @@
     '请先规划': 'Plan first',
 
     /* 方案卡片 */
+    '最快会合': 'Fastest meetup', '最幸福': 'Happiest', '均衡': 'Balanced',
+    '最快': 'Fastest', '唯一最优': 'Unique optimum',
     '幸福度': 'Happiness', '总 H': 'Total H', 'AI 解释': 'AI explanation',
     '共处': 'Together', '共走': 'Walking together', '限时': 'Time limit',
     '未命名方案': 'Unnamed route', '(未命名)': '(Unnamed)',
@@ -217,7 +219,7 @@
     'points': '地点', 'paths': '路径', 'download': '下载',
     'discard': '放弃', 'radius': '检索半径', 'results': '搜索结果',
     'happiness': '幸福度', 'together': '共处', 'scenery': '风景',
-    'comfort': '舒适'
+    'comfort': '舒适', 'balanced': '均衡', 'fastest': '最快'
   };
 
   /* 这些拉丁词只是单位 / 缩写 / 术语，出现它们不代表「已有英文译文」 */

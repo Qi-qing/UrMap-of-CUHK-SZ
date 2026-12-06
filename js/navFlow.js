@@ -322,6 +322,19 @@
     });
   }
 
+  /* 缩放钩子：RouteLayer.applyScale 每次缩放都会回调这里，
+     让起终点徽标按 1/scale 反向补偿、保持屏幕尺寸恒定。
+     原先挂在已删除的 navRouteLayer.js 上，这里接管，避免 OD 徽标随放大而膨胀。 */
+  (function hookApplyScale() {
+    var RL = global.RouteLayer;
+    if (!RL) return;
+    var prev = RL.applyScale;
+    RL.applyScale = function (scale) {
+      if (typeof prev === 'function') prev(scale);
+      onScale(scale);
+    };
+  })();
+
   /* ---------------- 规划 ---------------- */
   function plan() {
     if (!ready()) return;
@@ -478,10 +491,7 @@
   function clearResult() {
     state.group = null; state.selectedId = null;
     state.soloResults = null; state.soloFront = []; state.soloSel = 0;
-    if (global.RouteLayer) {
-      if (RouteLayer.clearNav) RouteLayer.clearNav();
-      if (RouteLayer.clear) RouteLayer.clear();
-    }
+    if (global.RouteLayer && RouteLayer.clear) RouteLayer.clear();
     var list = $('routes-list'); if (list) list.innerHTML = '';
     var sum = $('routes-summary'); if (sum) sum.textContent = '—';
     var solo = $('solo-results'); if (solo) { solo.innerHTML = ''; solo.hidden = true; }
@@ -648,8 +658,7 @@
     });
   }
 
-  function init(imgW, imgH) {
-    if (imgW && imgH && global.RouteLayer && RouteLayer.initNav) RouteLayer.initNav(imgW, imgH);
+  function init() {
     bind();
     loadGraph();
     setActive(true);

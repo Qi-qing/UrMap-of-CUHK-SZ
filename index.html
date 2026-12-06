@@ -25,9 +25,6 @@
       <!-- 路线叠加层（SVG，坐标系 = 图片原始像素；默认空，等算法端数据） -->
       <svg id="route-layer" class="route-layer" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
 
-      <!-- 导航方案层（SVG，Pareto 多方案叠加；独立于路线层） -->
-      <svg id="nav-layer" class="route-layer nav-layer" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
-
       <!-- 标点层（POI 毛玻璃胶囊，坐标 = 图片原始像素；按 1/zoom 反向缩放保持屏幕尺寸恒定） -->
       <div id="poi-layer" class="poi-layer"></div>
 
@@ -334,13 +331,14 @@
 </div><!-- /#app -->
 
 <!-- ---------- 脚本：按依赖顺序加载，全部为普通 script（无模块、无构建） ---------- -->
+<!-- 双语层必须最先加载：它挂 MutationObserver，覆盖后续所有动态渲染的文案 -->
+<script src="js/i18n.js"></script>
 <script src="js/map.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/windows.js"></script>
 <script src="js/pois.js"></script>
 <script src="js/paths.js"></script>
 <script src="js/routeLayer.js"></script>
-<script src="js/navRouteLayer.js"></script>
 <script src="js/fallback-data.js"></script>
 <script src="js/app.js"></script>
 <script src="js/routeHappiness.js"></script>

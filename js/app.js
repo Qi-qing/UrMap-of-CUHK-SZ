@@ -578,7 +578,7 @@
    *     搜索窗开着时走 chooseSearchPoi 同步高亮结果行，否则走 choosePoi
    *     同步临近列表；无窗打开时 choosePoi 仅做标记选中 + 定位。
    *   - 标点模式激活 → 落点
-   *   - 否则 → 切换菜单显隐
+   *   - 否则 → 无操作（菜单常显，无需靠单击空白切换）
    */
   function onBlankClick(screenPoint, ev, pressTarget) {
     var targetEl = pressTarget || (ev && ev.target);
@@ -600,8 +600,7 @@
       global.NavPicker.handleClick(screenPoint, pressTarget);
       return;
     }
-
-    Menu.toggle();
+    // 菜单已常显：单击空白不再切换菜单显隐
   }
 
   /** 地图变换回调：同步 POI 反向缩放 / 路线线宽 + 雷达圈补偿 + 全局 zoom 状态 */
@@ -617,13 +616,10 @@
   }
 
   function bindGlobalEvents() {
-    /* --- 单键：Esc ---
-       有小窗 → 只关窗（菜单本来就已隐藏，不呼出）；
-       无小窗 → 收菜单 */
+    /* --- 单键：Esc --- 关闭所有小窗；菜单常显，无需额外处理 */
     document.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Escape' && ev.key !== 'Esc') return;
-      if (Windows.isAnyOpen()) { Windows.closeAll(); return; }
-      Menu.hide();
+      if (Windows.isAnyOpen()) Windows.closeAll();
     });
 
     /* --- 临近列表：选择 Select（事件委托） --- */
@@ -739,10 +735,7 @@
 
     var btnTheme = $('btn-theme');
     if (btnTheme) {
-      btnTheme.addEventListener('click', function () {
-        toggleTheme();
-        Menu.resetTimer();
-      });
+      btnTheme.addEventListener('click', toggleTheme);
     }
 
     var searchbar = $('searchbar');
@@ -761,35 +754,15 @@
     var btnIn = $('btn-zoom-in');
     var btnOut = $('btn-zoom-out');
     if (btnIn) {
-      btnIn.addEventListener('click', function () {
-        NavMap.zoomBy(1.25);
-        Menu.resetTimer();
-      });
+      btnIn.addEventListener('click', function () { NavMap.zoomBy(1.25); });
     }
     if (btnOut) {
-      btnOut.addEventListener('click', function () {
-        NavMap.zoomBy(1 / 1.25);
-        Menu.resetTimer();
-      });
+      btnOut.addEventListener('click', function () { NavMap.zoomBy(1 / 1.25); });
     }
 
-    /* --- 计时重置：鼠标在菜单或任一小窗上移动/点击 --- */
-    var menuEl = document.getElementById('menu');
-    var resetZones = [menuEl];
-    Windows.IDS.forEach(function (id) {
-      var node = document.getElementById(id);
-      if (node) resetZones.push(node);
-    });
-
-    resetZones.forEach(function (node) {
-      if (!node) return;
-      node.addEventListener('pointermove', function () { Menu.resetTimer(); }, { passive: true });
-      node.addEventListener('pointerdown', function () { Menu.resetTimer(); }, { passive: true });
-      node.addEventListener('wheel', function () { Menu.resetTimer(); }, { passive: true });
-    });
-
     /* 光标正好落在菜单控件上时，滚轮事件不会到达 viewport，
-       这里转交给地图处理，保证"滚轮缩放不受菜单显隐影响"始终成立 */
+       这里转交给地图处理，保证滚轮缩放始终可用 */
+    var menuEl = document.getElementById('menu');
     if (menuEl) {
       menuEl.addEventListener('wheel', function (ev) {
         NavMap.handleWheel(ev);
@@ -920,7 +893,7 @@
       Pois.applyScale(NavMap.getScale());
       state.zoom = NavMap.getZoom();
 
-      if (global.NavFlow) NavFlow.init(info.width, info.height);
+      if (global.NavFlow) NavFlow.init();
 
       return loadPois();
     }).then(function () {
@@ -945,7 +918,7 @@
       console.info(
         '%c[NavApp] v0.12 就绪 / ready —— 纯浏览器精确 DP 求解，单人/双人 Pareto 前沿；' +
         '路线严格按 data/paths.json 人工精修线绘制；' +
-        '单击空白呼出菜单，搜索框查地点，右键检索周围位置',
+        '菜单常显，搜索框查地点，右键检索周围位置',
         'color:#2E7D32;font-weight:600'
       );
       if (state.pois.length === 0) {
@@ -981,9 +954,9 @@
    *     关窗清雷达圈与标记；与其他小窗互斥且互不清场。
    * □ 小窗打开时地图全交互：滚轮以光标缩放、拖拽平移（松手不误关窗）、
    *     右键正常呼出临近小窗并互斥替换当前窗；缩放后 POI 胶囊仍精确对位。
-   * □ 窗外单击（<5px）关窗：这一次点击不呼出菜单、不触发 POI 选择
+   * □ 窗外单击（<5px）关窗：这一次点击不触发 POI 选择
    *     （windows.js 在 document 捕获阶段调 NavMap.suppressNextClick()）；
-   *     之后单击空白处菜单正常呼出；Esc / × 关窗同样不呼出菜单。
+   *     菜单常显，Esc / × 关窗不影响它。
    * □ POI 标记点击：hover 后左键单击 = 选中（不关窗）。判定用 map.js 在
    *     pointerdown 时记录的 pressTarget —— viewport 捕获指针后 pointerup
    *     的 target 会被重定向为 viewport；windows.js 也把标记上的按下排除

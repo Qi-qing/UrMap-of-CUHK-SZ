@@ -462,18 +462,7 @@ html[data-theme="dark"] .map-image {
   pointer-events: auto;
 }
 
-/* 退场：目标值单独给一组，300ms 干脆淡出 + 下沉 6px，无错峰无缩放 */
-.menu.is-closing .menu__item {
-  opacity: 0;
-  translate: 0 6px;
-  scale: 1;
-  transition: opacity var(--ms-menu-out) var(--ease-ios),
-              translate var(--ms-menu-out) var(--ease-ios),
-              scale var(--ms-menu-out) var(--ease-ios);
-  transition-delay: 0ms;
-}
-
-/* --- 圆形控件（齿轮 / 笔 / 日月 / + / −） --- */
+/* --- 圆形控件（个性化 / 双人 / 日月 / + / −） --- */
 .ctrl-btn {
   width: var(--ctrl-size);
   height: var(--ctrl-size);
@@ -1010,7 +999,6 @@ html[data-theme="dark"] #btn-theme .icon-moon { display: none; }
 }
 
 .placeholder + .placeholder { margin-top: 0.75rem; }
-.placeholder--tall { min-height: 9rem; }
 
 /* -------------------------------------------------------------------------
  * 8. 临近地点小窗内部（动态渲染部分）
@@ -1983,8 +1971,7 @@ html[data-theme="dark"] .pick-ring {
 
   /* 菜单：直接显示，无 480ms 入场、无 40ms 错峰 */
   .menu .menu__item,
-  .menu.is-visible .menu__item,
-  .menu.is-closing .menu__item {
+  .menu.is-visible .menu__item {
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
     translate: 0 0 !important;
@@ -2055,28 +2042,6 @@ html[data-theme="dark"] .pick-ring {
 .route-layer .route-line--rubber {
   stroke-opacity: 0.55;
   pointer-events: none;
-}
-
-/* -------------------------------------------------------------------------
- * 求解结果层（OR 返回的 route.json）
- * 与路线层同 z-index，但 DOM 在后 → 压在所有已画路线之上、POI 标记之下
- * ---------------------------------------------------------------------- */
-.solution-layer {
-  z-index: 2;
-  pointer-events: none;        /* 结果线不抢地图交互 */
-}
-
-.solution-line {
-  animation: solution-in 0.5s ease-out both;
-}
-
-@keyframes solution-in {
-  from { stroke-opacity: 0; stroke-width: 0.5; }
-  to   { stroke-opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .solution-line { animation: none; }
 }
 
 /* 吸附指示：目标点上的呼吸圈 + 名称标签。
@@ -2184,64 +2149,7 @@ html[data-theme="dark"] {
   bottom: calc(var(--gap) + var(--search-h) + 1.75rem + var(--ctrl-size) * 2 + 0.5rem);
 }
 
-/* ---------- SVG 路线层 ---------- */
-.nav-layer { pointer-events: none; }
-.nav-route { transition: opacity 200ms var(--ease-ui); }
-.nav-route.is-dim { opacity: 0.45; }
-.nav-route__casing {
-  stroke: rgba(255, 255, 255, 0.94);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-html[data-theme="dark"] .nav-route__casing { stroke: rgba(15, 23, 42, 0.92); }
-.nav-route__main {
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.nav-route--c1 .nav-route__main, .nav-route--c1 .nav-arrow { stroke: var(--nav-route-1); fill: var(--nav-route-1); }
-.nav-route--c2 .nav-route__main, .nav-route--c2 .nav-arrow { stroke: var(--nav-route-2); fill: var(--nav-route-2); }
-.nav-route--c3 .nav-route__main, .nav-route--c3 .nav-arrow { stroke: var(--nav-route-3); fill: var(--nav-route-3); }
-.nav-route--baseline .nav-route__main { stroke: var(--nav-baseline); }
-.nav-route__b { stroke-dasharray: none; }
-.nav-arrow { stroke: none; pointer-events: none; }
-.nav-shared__glow {
-  stroke: var(--nav-shared);
-  stroke-opacity: 0.22;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.nav-shared__line {
-  stroke: var(--nav-shared);
-  stroke-opacity: 0.92;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.nav-shared__dot {
-  fill: var(--panel-solid);
-  stroke: var(--nav-shared);
-  stroke-width: 2;
-}
-.nav-badge__bg { fill: #0F766E; }
-.nav-badge--b .nav-badge__bg { fill: #E8890C; }
-.nav-badge__text { fill: #FFFFFF; font-size: 8px; font-weight: 600; }
-.nav-tooltip {
-  position: fixed;
-  z-index: 500;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 140ms var(--ease-ui), transform 140ms var(--ease-ui);
-  padding: 5px 9px;
-  border-radius: 0.5rem;
-  font-size: 12px;
-  color: var(--text);
-  background: var(--panel-solid);
-  border: 0.5px solid var(--line);
-  box-shadow: var(--shadow-panel);
-}
-.nav-tooltip.is-show { opacity: 1; transform: translateY(0); }
-
-/* ---------- 起终点徽标 ---------- */
+/* ---------- 起终点徽标（SVG 多方案层已移除，仅保留 DOM 徽标） ---------- */
 .nav-od-layer { position: absolute; inset: 0; pointer-events: none; }
 .nav-od {
   position: absolute;
@@ -2492,15 +2400,6 @@ html[data-theme="dark"] .nav-field__dot--dest2 { background: #F9A8D4; }
 .route-card__dot--c1 { background: var(--nav-route-1); }
 .route-card__dot--c2 { background: var(--nav-route-2); }
 .route-card__dot--c3 { background: var(--nav-route-3); }
-.route-card__dot--baseline { background: var(--nav-baseline); }
-.route-card__badge {
-  margin-left: auto;
-  font-size: 10px;
-  color: #FFFFFF;
-  background: #C0392B;
-  border-radius: 4px;
-  padding: 2px 6px;
-}
 .route-card__nums { display: flex; gap: 1.5rem; margin: 0.5rem 0 0.375rem; }
 .route-card__nums div { display: flex; align-items: baseline; gap: 4px; }
 .route-card__nums strong { font-size: 20px; font-weight: 500; color: var(--text); }
@@ -2513,7 +2412,6 @@ html[data-theme="dark"] .nav-field__dot--dest2 { background: #F9A8D4; }
   margin-top: 5px;
 }
 .route-card__bar i { display: block; height: 100%; background: var(--primary); border-radius: 2px; }
-.route-card__bar.is-over i { background: #C0392B; }
 .route-card__bar--h i { background: var(--nav-shared); }
 .route-card__who { display: block; font-size: 11px; color: var(--text-faint); margin-top: 6px; }
 .route-card__ai { margin-top: 8px; font-size: 11px; color: var(--text-sub); }
@@ -2527,7 +2425,7 @@ html[data-theme="dark"] .nav-field__dot--dest2 { background: #F9A8D4; }
 .routes-foot { margin-top: 0.75rem; font-size: 11px; color: var(--text-faint); }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-route, .nav-tooltip, .nav-status, .route-card { transition-duration: 0ms; }
+  .nav-route, .nav-status, .route-card { transition-duration: 0ms; }
 }
 
 /* ==========================================================================
@@ -2588,7 +2486,6 @@ html[data-theme="dark"] .nav-field__dot--dest2 { background: #F9A8D4; }
   transition: border-color var(--ms-micro) var(--ease-ui), box-shadow var(--ms-micro) var(--ease-ui), opacity 200ms var(--ease-ui);
 }
 .solo-card:hover { border-color: var(--primary); box-shadow: 0 0 0 0.125rem var(--primary-ring); }
-.solo-card--fast { border-left-color: var(--nav-baseline); }
 .solo-card.is-infeasible { opacity: 0.55; }
 .solo-card header { display: flex; align-items: center; gap: 7px; }
 .solo-card header h3 {
@@ -2635,7 +2532,6 @@ html[data-theme="dark"] .nav-field__dot--dest2 { background: #F9A8D4; }
   padding: 2px 6px;
   background: var(--nav-route-1);
 }
-.solo-card header .route-card__badge { margin-left: 6px; }
 .solo-card--fastest { border-left-color: var(--nav-baseline); }
 .solo-card--fastest .solo-card__tag { background: var(--nav-baseline); }
 .solo-card--happiest { border-left-color: #0F766E; }
@@ -2679,9 +2575,28 @@ html[data-theme="dark"] .solo-card--happiest { border-left-color: #2DD4BF; }
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--nav-shared) 22%, transparent);
 }
 .nav-confirm--done::before { background: #2E7D32; box-shadow: 0 0 0 3px rgba(46,125,50,.18); }
-.nav-confirm--again-origin::before { background: #C0392B; box-shadow: 0 0 0 3px rgba(192,57,43,.18); }
+.nav-confirm--warn::before { background: #C0392B; box-shadow: 0 0 0 3px rgba(192,57,43,.18); }
 html[data-theme="dark"] .nav-confirm--done::before { background: #4ADE80; }
 
 @media (prefers-reduced-motion: reduce) {
   .nav-confirm { transition: none; }
 }
+
+/* ==========================================================================
+ * 12. 界面双语副文本（js/i18n.js 运行时插入）
+ *     中文/英文主文案后跟一个弱化小字译文，不改动各业务模块的排版。
+ * ========================================================================== */
+.i18n-sub {
+  display: inline;
+  margin-left: .34em;
+  font-size: .76em;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
+  opacity: .58;
+  pointer-events: none;
+}
+html[data-theme="dark"] .i18n-sub { opacity: .5; }
+/* 单字徽标 / 小按钮再收紧一点，避免撑破热区 */
+.nav-field__tag .i18n-sub,
+.picker-btn--sm .i18n-sub { font-size: .68em; margin-left: .2em; }

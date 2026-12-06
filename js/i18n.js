@@ -30,11 +30,11 @@
   /* 精确短语：中文 → English */
   var ZH = {
     /* 导航卡 / 起终点 */
-    '人1': 'Person 1', '人2': 'Person 2',
+    '人1': 'P1', '人2': 'P2',
     '起': 'Start', '终': 'End', '起2': 'Start 2', '终2': 'End 2',
     '起点': 'Origin', '终点': 'Destination',
-    '起点 · 点击选择': 'Origin · click to choose',
-    '终点 · 点击选择': 'Destination · click to choose',
+    '起点 · 点击选择': 'Choose origin',
+    '终点 · 点击选择': 'Choose destination',
     '该位置': 'this slot',
     '· 请换一个地点': '· pick another place',
     '· 请继续选择其余起终点': '· choose the remaining endpoints',
@@ -85,8 +85,6 @@
     '请先规划': 'Plan first',
 
     /* 方案卡片 */
-    '最快会合': 'Fastest meetup', '最幸福': 'Happiest', '均衡': 'Balanced',
-    '最快': 'Fastest', '唯一最优': 'Unique optimum',
     '幸福度': 'Happiness', '总 H': 'Total H', 'AI 解释': 'AI explanation',
     '共处': 'Together', '共走': 'Walking together', '限时': 'Time limit',
     '未命名方案': 'Unnamed route', '(未命名)': '(Unnamed)',
@@ -190,7 +188,14 @@
     { re: /^\d+ 点 · \d+ 路/, en: 'points · paths' },
     { re: /^· 点击「规划/, en: '· click Route to see results' },
     { re: /^· 请继续/, en: '· choose the remaining endpoints' },
-    { re: /^暂无路径/, en: 'No paths yet · draw with ?edit=1' }
+    { re: /^暂无路径/, en: 'No paths yet · draw with ?edit=1' },
+    /* 带数字的复合文案：译文里要保留数字，用函数生成 */
+    { re: /^全部地点 All places · \d+ 处$/,
+      en: function (s) { return s.replace(/^全部地点 All places · (\d+) 处$/, 'All places · $1 found'); } },
+    { re: /^\d+\s*点$/,
+      en: function (s) { return s.replace(/^(\d+)\s*点$/, '$1 pts'); } },
+    { re: /^找到\s*\d+\s*处地点/,
+      en: function (s) { return s.replace(/^找到\s*(\d+)\s*处地点/, '$1 places found') + ' · sorted by distance'; } }
   ];
 
   /* 纯英文的技术字段行 → 中文 */
@@ -212,7 +217,7 @@
     'points': '地点', 'paths': '路径', 'download': '下载',
     'discard': '放弃', 'radius': '检索半径', 'results': '搜索结果',
     'happiness': '幸福度', 'together': '共处', 'scenery': '风景',
-    'comfort': '舒适', 'balanced': '均衡', 'fastest': '最快'
+    'comfort': '舒适'
   };
 
   /* 这些拉丁词只是单位 / 缩写 / 术语，出现它们不代表「已有英文译文」 */
@@ -235,10 +240,12 @@
     '.picker__title', '.picker-tab', '.picker__hint'
   ].join(',');
 
-  /* 数据类容器：坐标、距离、路径链、数值——是内容不是界面文案，两种语言都原样 */
+  /* 含地名的路径链 / OD：英文模式下把地名换成数据里的 nameEn */
+  var NAME_DATA_SEL = '.solo-card__path, .routes-summary__od';
+
+  /* 纯数值 / 坐标 / 距离：两种语言都原样 */
   var DATA_SEL = [
-    '.solo-card__path', '.routes-summary__od',
-    '.picker-xy', '.picker-row__idx', '.prefs-row__val',
+    '.picker-row__idx', '.prefs-row__val',
     '.solo-card__rank', '.pick-item__dist', '.search-item__dist',
     '.route-card__nums strong'
   ].join(',');
@@ -267,9 +274,45 @@
     var pm = poiNames();
     if (pm && Object.prototype.hasOwnProperty.call(pm, s)) return pm[s] || null;
     for (var i = 0; i < RULES.length; i++) {
-      if (RULES[i].re.test(s)) return RULES[i].en;
+      if (RULES[i].re.test(s)) {
+        return typeof RULES[i].en === 'function' ? RULES[i].en(s) : RULES[i].en;
+      }
     }
     return null;
+  }
+
+  /* 把一段文本里出现的 POI 中文名换成数据自带的英文名（长名优先）。
+     只换「前后不紧邻中文」的完整出现：否则 "音乐学院" 会把无译名的
+     "音乐学院站" 切成半英半中的 "School of Music站"。没译名的保留原名。 */
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function poiReplace(s) {
+    var pm = poiNames();
+    if (!pm) return s;
+    var names = Object.keys(pm).sort(function (a, b) { return b.length - a.length; });
+    var out = s;
+    for (var i = 0; i < names.length; i++) {
+      var name = names[i], en = pm[name];
+      if (!en) continue;
+      out = out.replace(new RegExp(escapeRe(name), 'g'), function (match, offset, str) {
+        var before = offset > 0 ? str.charAt(offset - 1) : '';
+        var after = str.charAt(offset + match.length) || '';
+        if (/[\u4e00-\u9fff]/.test(before) || /[\u4e00-\u9fff]/.test(after)) return match;
+        return en;
+      });
+    }
+    return out;
+  }
+
+  /* 文本里是否含有「数据里没有英文名」的 POI 名：这类专有名词两种语言都保留原文，
+     不算漏译（地图应用对无官方译名的路口/站点通常也保留原名）。 */
+  function hasUntranslatedPoi(s) {
+    var pm = poiNames();
+    if (!pm) return false;
+    var keys = Object.keys(pm);
+    for (var i = 0; i < keys.length; i++) {
+      if (!pm[keys[i]] && s.indexOf(keys[i]) >= 0) return true;
+    }
+    return false;
   }
 
   function lookupEn(s) {
@@ -305,29 +348,49 @@
     return !!(el && el.nodeType === 1 && el.matches && el.matches(sel));
   }
 
-  /* 中文主标题旁边是否有独立的英文副标题元素 */
+  /* 中文主标题旁边是否有「内容非空」的英文副标题元素。
+     不能只看元素存在：部分 POI 没有 nameEn，副标题是空 span；
+     也不能只看 textContent：中文模式下副标题文本已被本层清空。
+     优先读文本节点缓存的原文 _biRaw，尚未扫描到时退回 textContent。 */
   function hasPairedEn(p) {
-    if (!p) return false;
-    if (p.querySelector && p.querySelector(SUB_EN_SEL)) return true;
-    if (p.parentElement && p.parentElement.querySelector &&
-        p.parentElement.querySelector(SUB_EN_SEL)) return true;
-    return false;
+    var e = null;
+    if (p && p.querySelector) e = p.querySelector(SUB_EN_SEL);
+    if (!e && p && p.parentElement && p.parentElement.querySelector) {
+      e = p.parentElement.querySelector(SUB_EN_SEL);
+    }
+    if (!e) return false;
+    var t = e.firstChild;
+    if (t && t._biRaw !== undefined) return !!t._biRaw.trim();
+    return !!(e.textContent && e.textContent.trim());
+  }
+
+  /** 中文文案 → 英文：精确词典 / 规则 / 地名替换；拿不到译文的专有名词标记 proper */
+  function zhPair(s) {
+    var en = lookupZh(s);
+    if (!en) {
+      var rep = poiReplace(s);
+      if (rep !== s) en = rep;
+    }
+    if (!en) en = s;
+    return { zh: s, en: en, proper: hasCJK(en) && hasUntranslatedPoi(s) };
   }
 
   /** 由「业务原文」计算 {zh, en}。node 只有 parentElement 被用到，属性也复用此函数。 */
   function translations(s, p) {
     if (matches(p, SUB_EN_SEL)) return { zh: '', en: s };
     if (matches(p, PAIR_ZH_SEL)) {
-      return hasPairedEn(p)
-        ? { zh: s, en: '' }
-        : { zh: s, en: lookupZh(s) || s };
+      return hasPairedEn(p) ? { zh: s, en: '' } : zhPair(s);
+    }
+    if (matches(p, NAME_DATA_SEL)) {
+      var e = poiReplace(s);
+      return { zh: s, en: e, proper: hasCJK(e) && hasUntranslatedPoi(s) };
     }
     if (matches(p, DATA_SEL)) return { zh: s, en: s };
 
     var pair = splitPair(s);
     if (pair) return pair;
 
-    if (hasCJK(s)) return { zh: s, en: lookupZh(s) || s };
+    if (hasCJK(s)) return zhPair(s);
     if (isSymbolOnly(s)) return { zh: s, en: s };
     return { zh: lookupEn(s) || s, en: s };
   }
@@ -424,14 +487,14 @@
       if (!n.isConnected || !n._bi) return;
       var c = n._bi;
       var where = (n.parentElement && (n.parentElement.getAttribute('class') || '')) || '';
-      if (hasCJK(c.en)) push('en-mode-still-zh', c.en, where);
+      if (hasCJK(c.en) && !c.proper) push('en-mode-still-zh', c.en, where);
       if (c.zh === c.en && hasRealEnglish(c.zh) && !hasCJK(c.zh)) push('zh-mode-still-en', c.zh, where);
     });
     attrEls.forEach(function (el) {
       if (!el.isConnected || !el._biAttrs) return;
       Object.keys(el._biAttrs).forEach(function (a) {
         var c = el._biAttrs[a];
-        if (hasCJK(c.en)) push('en-mode-still-zh', c.en, el.getAttribute('class') + '@' + a);
+        if (hasCJK(c.en) && !c.proper) push('en-mode-still-zh', c.en, el.getAttribute('class') + '@' + a);
       });
     });
     return out;

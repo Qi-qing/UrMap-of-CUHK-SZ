@@ -544,22 +544,7 @@
       if (!dominated) front.push(r);
     });
 
-    // 打标签：最快 / 最幸福 / 均衡
-    if (front.length) {
-      front.sort(function (a, b) { return a.timeMin - b.timeMin; });
-      front[0].tag = 'fastest';
-      var hi = 0;
-      front.forEach(function (r, i) { if (r.happiness > front[hi].happiness) hi = i; });
-      if (hi > 0) front[hi].tag = 'happiest';
-      var target = front[0].timeMin + (front[front.length - 1].timeMin - front[0].timeMin) * 0.5;
-      var mid = 0, md = Infinity;
-      front.forEach(function (r, i) {
-        var d = Math.abs(r.timeMin - target) - r.happiness * 0.01;
-        if (d < md) { md = d; mid = i; }
-      });
-      if (!front[mid].tag) front[mid].tag = 'balanced';
-      front.forEach(function (r) { if (!r.tag) r.tag = 'pareto'; });
-    }
+    // 不再给 Pareto 解打「最快 / 最幸福 / 均衡」特殊标签，统一按方案序号展示。
     return front;
   };
 

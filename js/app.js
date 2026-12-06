@@ -190,10 +190,9 @@
   }
 
   /* =======================================================================
-   * 6c. 个性化小窗 Personalize：幸福度权重 + 全局融洽
+   * 6c. 个性化小窗 Personalize：幸福度权重
    * -----------------------------------------------------------------------
-   * 三项权重（风景/舒适/共处，0~1）+ 融洽（与好友的关系，0~10，
-   * 多人路线规划时用：两人都走的那段路，共处分取融洽值）。
+   * 两项权重（风景/舒适，0~1），与真实求解器口径一致。
    * 拖动即重算全部路径的幸福度指数；编辑模式下路线颜色随之更新。
    * ==================================================================== */
   function renderPrefs() {
@@ -216,18 +215,6 @@
           '</span>' +
         '</div>';
     });
-    /* 融洽：全局属性（0~10），多人路线规划的自定义值 */
-    html +=
-      '<div class="prefs-row prefs-row--harmony">' +
-        '<span class="prefs-row__label" title="与好友的关系（0~10）。规划时两人都走的那条路，共处分取该值；否则为 0">' +
-          '融洽<span class="prefs-row__en">Harmony</span></span>' +
-        '<input class="prefs-row__slider" type="range" min="0" max="10" step="0.5"' +
-          ' value="' + NavPaths.getHarmony() + '" data-akey="harmony"' +
-          ' aria-label="融洽 Harmony 与好友的关系">' +
-        '<span class="prefs-row__val" data-aval="harmony">' +
-          Number(NavPaths.getHarmony()).toFixed(1) +
-        '</span>' +
-      '</div>';
     list.innerHTML = html;
     updatePrefsSummary();
   }
@@ -243,18 +230,6 @@
   function onPrefsInput(ev) {
     var input = ev.target;
     if (!input || !input.getAttribute) return;
-
-    /* 融洽滑杆（0~10，多人路线规划用） */
-    var akey = input.getAttribute('data-akey');
-    if (akey === 'harmony') {
-      NavPaths.setHarmony(Number(input.value));
-      state.paths = NavPaths.getAll();
-      var aEl = document.querySelector('.prefs-row__val[data-aval="harmony"]');
-      if (aEl) aEl.textContent = Number(input.value).toFixed(1);
-      renderPaths();
-      updatePrefsSummary();
-      return;
-    }
 
     /* 权重滑杆（0~1） */
     var key = input.getAttribute('data-wkey');

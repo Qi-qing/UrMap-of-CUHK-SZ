@@ -31,7 +31,6 @@
   --text-faint: #9CA3AF;
   --primary: #2E7D32;
   --primary-hover: #276B2B;
-  --solution-accent: #E8890C;         /* 求解结果线（与草稿橙区分：更实更饱和） */
   --primary-soft: rgba(46, 125, 50, 0.10);
   --primary-ring: rgba(46, 125, 50, 0.22);
   --line: rgba(31, 41, 55, 0.08);
@@ -100,7 +99,6 @@ html[data-theme="dark"] {
   --text-faint: #6C7684;
   --primary: #4CAF50;
   --primary-hover: #5CBF60;
-  --solution-accent: #FFA726;         /* 深色底图上提亮一档，仍与绿色路线区分 */
   --primary-soft: rgba(76, 175, 80, 0.14);
   --primary-ring: rgba(76, 175, 80, 0.32);
   --line: rgba(232, 234, 237, 0.09);
@@ -1830,13 +1828,6 @@ html[data-theme="dark"] .pick-ring {
 
 .picker-dim select:focus { border-color: var(--primary-ring); }
 
-/* 共处参考值（v0.9）：不可编辑的派生量，橙色系与融洽呼应 */
-.picker-path-h--together {
-  flex: 0 0 auto;
-  color: var(--solution-accent, #E8890C);
-  opacity: 0.85;
-}
-
 /* 草稿路径顶点标记（区别于正式落点的绿色编号圆） */
 .picker-mark__dot--draft {
   background: #E8890C;
@@ -1903,21 +1894,6 @@ html[data-theme="dark"] .pick-ring {
   color: var(--primary);
   text-align: right;
   font-variant-numeric: tabular-nums;
-}
-
-/* 融洽行（v0.8 全局属性）：与权重行分隔，视觉上属于另一组 */
-.prefs-row--harmony {
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px dashed var(--line);
-}
-
-.prefs-row--harmony .prefs-row__slider {
-  accent-color: var(--solution-accent, #E8890C);
-}
-
-.prefs-row--harmony .prefs-row__val {
-  color: var(--solution-accent, #E8890C);
 }
 
 .prefs-foot {

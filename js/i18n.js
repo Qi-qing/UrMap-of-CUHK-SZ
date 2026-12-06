@@ -48,8 +48,8 @@
     '点击已绘路线选中编辑': 'Click a drawn path to edit',
     '先起后终': 'Origin first, then destination',
     '没反应': 'No response',
-    '出发前调整幸福度各项权重与融洽值——规划时两人同走的那段路取融洽值':
-      'Tune happiness weights & harmony before departure',
+    '出发前调整风景与舒适的权重——双人规划中的共走段由求解器单独计算':
+      'Tune scenery & comfort weights · shared segments solved separately',
     '重置为等权重': 'Reset to equal weights',
 
     /* 求解提示 */
@@ -73,7 +73,7 @@
     '未命名方案': 'Unnamed route', '(未命名)': '(Unnamed)',
 
     /* 维度 / 类型 */
-    '风景': 'Scenery', '舒适': 'Comfort', '融洽': 'Harmony',
+    '风景': 'Scenery', '舒适': 'Comfort',
     '学习': 'Study', '餐饮': 'Food', '运动': 'Sport',
     '住宿': 'Dorm', '生活': 'Life', '其他': 'Other',
     '名称': 'Name', '节点': 'Node', '删除': 'Delete',
@@ -163,8 +163,7 @@
     { re: /^\d+ 点 · \d+ 路/, en: 'points · paths' },
     { re: /^· 点击「规划/, en: '· click Route to see results' },
     { re: /^· 请继续/, en: '· choose the remaining endpoints' },
-    { re: /^暂无路径/, en: 'No paths yet · draw with ?edit=1' },
-    { re: /^共处 \d/, en: 'Together · reference H' }
+    { re: /^暂无路径/, en: 'No paths yet · draw with ?edit=1' }
   ];
 
   /* 纯英文的技术字段行 → 中文（开发编辑器里的 id/happiness/time 摘要） */

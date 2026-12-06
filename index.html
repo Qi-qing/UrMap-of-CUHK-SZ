@@ -218,10 +218,10 @@
       </button>
     </header>
     <div class="win__body">
-      <!-- 个性化：幸福度权重（风景/舒适/共处）+ 全局融洽（多人路线规划用） -->
+      <!-- 个性化：幸福度权重（风景/舒适），与真实求解器口径一致 -->
       <p class="prefs-intro">
-        出发前调整幸福度各项权重与融洽值——规划时两人同走的那段路取融洽值
-        <span class="prefs-intro__en">Happiness weights &amp; global harmony</span>
+        出发前调整风景与舒适的权重——双人规划中的共走段由求解器单独计算
+        <span class="prefs-intro__en">Happiness weights · shared segments solved separately</span>
       </p>
       <!-- 滑杆行：由 js/app.js 按 NavPaths.DIMS 渲染 -->
       <div id="prefs-list" class="prefs-list" role="group" aria-label="Happiness 维度权重 Weights"></div>

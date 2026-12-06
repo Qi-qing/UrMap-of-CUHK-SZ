@@ -41,6 +41,15 @@
     return out;
   }
 
+  /** UI 可见路径签名：p+数字 是路网中继点，卡片上会被隐藏 */
+  function _visiblePathKey(np, graph) {
+    var names = Object.create(null);
+    (graph.nodes || []).forEach(function (n) { names[n.id] = n.name; });
+    return (np || []).map(function (id) { return names[id] || id; })
+      .filter(function (nm) { return !/^p\d+$/i.test(String(nm == null ? '' : nm).trim()); })
+      .join(' → ');
+  }
+
   var DEFAULT_DELTA = 1.0;     // 分钟；浏览器实测 1min 十余万状态，几十毫秒
 
   function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
@@ -618,6 +627,34 @@
         person2Path: [], points2: []
       };
     });
+
+    // p+数字中继点不展示：两条只差中继点、时间几乎相同的走法在 UI 上完全一样。
+    // 合并这类“视觉重复解”，保留幸福度更高者，避免出现看起来一模一样的两张卡。
+    var byVisible = Object.create(null), visibleOrder = [];
+    cand.forEach(function (r) {
+      var k = _visiblePathKey(r.nodePath, graph);
+      if (!byVisible[k]) { byVisible[k] = []; visibleOrder.push(k); }
+      byVisible[k].push(r);
+    });
+    var mergedCand = [];
+    visibleOrder.forEach(function (k) {
+      var arr = byVisible[k].slice().sort(function (a, b) { return a.timeMin - b.timeMin; });
+      var kept = [];
+      arr.forEach(function (r) {
+        var hit = false;
+        for (var i = 0; i < kept.length; i++) {
+          if (Math.abs(kept[i].timeMin - r.timeMin) <= 0.1) {
+            if (r.happiness > kept[i].happiness + EPS) kept[i] = r;
+            hit = true;
+            break;
+          }
+        }
+        if (!hit) kept.push(r);
+      });
+      mergedCand = mergedCand.concat(kept);
+    });
+    cand = mergedCand;
+
     // 按时间去重 + Pareto 非支配
     var byT = Object.create(null);
     cand.forEach(function (r) {

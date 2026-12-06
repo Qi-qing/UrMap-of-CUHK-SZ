@@ -525,6 +525,13 @@
     return out.join(' → ');
   }
 
+  function hiddenNodeCount(nodePath) {
+    if (!state.graphData || !Array.isArray(nodePath)) return 0;
+    var names = {};
+    (state.graphData.nodes || []).forEach(function (n) { names[n.id] = n.name; });
+    return nodePath.filter(function (id) { return hiddenName(names[id] || id); }).length;
+  }
+
   function renderSoloPanel(sum) {
     var box = $('solo-results'), duo = $('duo-results');
     if (!box) return;
@@ -544,11 +551,19 @@
       return;
     }
     var LABEL = { fastest: '最快', happiest: '最幸福', balanced: '均衡', best: '唯一最优' };
+    // 隐藏中继点会让不同走法显示成同一条路径；仅当可见标签仍重复时补中继数，便于区分。
+    var labelCount = Object.create(null);
+    front.forEach(function (r) {
+      var k = pathLabel(r.nodePath);
+      labelCount[k] = (labelCount[k] || 0) + 1;
+    });
     box.innerHTML = '<p class="solo-pareto-note">Pareto 非支配解集 · ' + front.length +
       ' 条（时间更短 ↔ 幸福更高，互不支配，任选其一）</p>' +
       front.map(function (r, i) {
         var tag = LABEL[r.tag] || '';
         var ratio = Math.min(100, Math.round(r.timeMin / t0() * 100));
+        var label = pathLabel(r.nodePath);
+        if (labelCount[label] > 1) label += '（经 ' + hiddenNodeCount(r.nodePath) + ' 个中继点）';
         return '<article class="solo-card ' + (r.tag ? 'solo-card--' + r.tag : 'solo-card--happy') +
           (i === state.soloSel ? ' is-selected' : '') + '" data-solo-index="' + i + '">' +
           '<header><h3><span class="solo-card__rank">#' + (i + 1) + '</span> ' + esc(tag || ('方案 ' + (i + 1))) +
@@ -556,7 +571,7 @@
           '<div class="route-card__nums"><div><strong>' + r.timeMin.toFixed(1) + '</strong><span>min</span></div>' +
           '<div><strong>' + r.happiness.toFixed(1) + '</strong><span>幸福度</span></div></div>' +
           '<div class="route-card__bar"><i style="width:' + ratio + '%"></i></div>' +
-          '<div class="solo-card__path">' + esc(pathLabel(r.nodePath)) + '</div></article>';
+          '<div class="solo-card__path">' + esc(label) + '</div></article>';
       }).join('');
   }
 

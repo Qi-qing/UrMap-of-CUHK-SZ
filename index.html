@@ -34,8 +34,16 @@
 
   </div>
 
-  <!-- 常显菜单：个性化／主题、搜索框、缩放 -->
+  <!-- 常显菜单：语言／个性化／主题、搜索框、缩放 -->
   <div id="menu" class="menu" aria-hidden="true">
+
+    <!-- 右上角：中 / EN 语言切换（按钮自身不参与翻译，永远显示两种语言选项） -->
+    <button id="btn-lang" class="lang-btn menu__item" type="button" data-i18n-keep
+            title="中 / EN" aria-label="中 / EN" aria-pressed="false">
+      <span class="lang-btn__opt lang-btn__opt--zh">中</span>
+      <span class="lang-btn__sep">/</span>
+      <span class="lang-btn__opt lang-btn__opt--en">EN</span>
+    </button>
 
     <!-- 个性化 -->
     <button id="btn-personalize" class="ctrl-btn menu__item" type="button"
@@ -44,17 +52,6 @@
            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12.5 20.2H21"/>
         <path d="M16.6 3.6a2.15 2.15 0 0 1 3.05 3.05L7.9 18.4l-4.2 1.15L4.85 15.3 16.6 3.6Z"/>
-      </svg>
-    </button>
-
-    <!-- 双人模式快捷入口 -->
-    <button id="btn-plan" class="ctrl-btn menu__item" type="button"
-            title="双人路线 Duo route" aria-label="双人路线 Duo route">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="5.5" cy="17.5" r="2.3"/>
-        <circle cx="18.5" cy="6.5" r="2.3"/>
-        <path d="M7.8 17.5h4.7a3 3 0 0 0 3-3V9.5a3 3 0 0 1 3-3"/>
       </svg>
     </button>
 
@@ -93,15 +90,6 @@
            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 18.5c4.2 0 4.2-13 8.4-13s4.2 13 8.4 13"/>
         <path d="M4 5.5c4.2 0 4.2 13 8.4 13s4.2-13 8.4-13"/>
-      </svg>
-    </button>
-
-    <!-- 右下角缩放钮上方：回到路线 Fit route -->
-    <button id="btn-fit-route" class="ctrl-btn menu__item fit-entry" type="button"
-            title="回到路线 Fit route" aria-label="回到路线 Fit route">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
       </svg>
     </button>
 
@@ -331,7 +319,7 @@
 </div><!-- /#app -->
 
 <!-- ---------- 脚本：按依赖顺序加载，全部为普通 script（无模块、无构建） ---------- -->
-<!-- 双语层必须最先加载：它挂 MutationObserver，覆盖后续所有动态渲染的文案 -->
+<!-- 语言层必须最先加载：它按 localStorage 设定语言，并挂 MutationObserver 覆盖后续动态渲染 -->
 <script src="js/i18n.js"></script>
 <script src="js/map.js"></script>
 <script src="js/menu.js"></script>

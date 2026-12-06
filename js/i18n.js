@@ -1,23 +1,29 @@
 /* =========================================================================
- * i18n.js —— 界面文案「中英双语全覆盖」
+ * i18n.js —— 界面语言「中 / EN」切换（v2.0）
  * -------------------------------------------------------------------------
- * 目标：界面上任何用户看得见的文字（静态 HTML、JS 动态渲染、tooltip、
- *       placeholder、aria-label）都同时有中文与英文，零遗漏。
+ * 与 v1（并排小字）的区别：不再两种语言同时显示。
+ *   · 中文模式：界面只显示中文
+ *   · 英文模式：界面只显示英文
+ * 右上角 #btn-lang 切换，选择写入 localStorage，刷新后保持。
  *
- * 做法：不改动各业务模块的字符串，而是在 DOM 层统一补一个「小字译文」：
- *   · 中文文案 → 后面插 <span class="i18n-sub">English</span>
- *   · 英文文案 → 后面插 <span class="i18n-sub">中文</span>
- *   · 已经中英并排的（源码里手写好的）→ 原样跳过
- * 用 MutationObserver 监听 childList / characterData，动态渲染的卡片、
- * 状态条、确认条、编辑器列表同样会被覆盖。
+ * 做法：不改动任何业务模块的字符串，DOM 层统一处理——
+ *   1. 每个文本节点 / 每个可译属性缓存 {zh, en} 两份值，以及原文 _biRaw；
+ *   2. setLang() 遍历缓存，把 nodeValue / 属性换成当前语言的值；
+ *   3. MutationObserver 监听新增节点和文本变更，动态渲染的卡片、状态条、
+ *      确认条、编辑器列表自动跟进当前语言；
+ *   4. 源码里本来就「中文 English」并排的文案，会拆成单语两份。
  *
- * 自检：控制台执行 NavI18n.audit() 返回仍未双语的可见文案；
- *       NavI18n.refresh() 可手动重扫全页。
+ * 注意：缓存必须保存**业务写入的原文**（_biRaw），不能拿当前显示值重算，
+ *       否则英文模式下刷新一次就会把英文当成原文，切回中文再也回不去。
+ *
+ * 自检：控制台 NavI18n.audit() 列出「英文模式仍显示中文」的漏网文案；
+ *       NavI18n.refresh() 重扫全页；NavI18n.setLang('zh'|'en') 手动切换。
  * ========================================================================= */
 (function (global) {
   'use strict';
 
   var doc = global.document;
+  var STORE_KEY = 'navapp.lang';
 
   /* ---------------- 1. 词典 ---------------- */
 
@@ -51,6 +57,19 @@
     '出发前调整风景与舒适的权重——双人规划中的共走段由求解器单独计算':
       'Tune scenery & comfort weights · shared segments solved separately',
     '重置为等权重': 'Reset to equal weights',
+    '关闭': 'Close', '清空': 'Clear', '放大': 'Zoom in', '缩小': 'Zoom out',
+    '切换主题': 'Toggle theme', '双人路线': 'Duo route',
+    '路线方案': 'Routes', '回到路线': 'Fit route',
+    '搜索地点': 'Search a place', '搜索结果': 'Results',
+    '输入地点名称，中英文均可': 'Type a place name',
+    '交换起终点': 'Swap', '交换第二人起终点': 'Swap person 2',
+    '选择起点': 'Choose origin', '选择终点': 'Choose destination',
+    '选择第二人起点': 'Choose person 2 origin',
+    '选择第二人终点': 'Choose person 2 destination',
+    '时间预算': 'Time budget', '单人': 'Solo', '双人': 'Duo',
+    '规划': 'Route', '清除': 'Clear', '单人规划': 'Solo planning',
+    '双人规划': 'Duo planning', '路线结果': 'Route results',
+    '点击卡片切换主选方案': 'Click a card to switch',
 
     /* 求解提示 */
     '路网数据加载中，请稍候…': 'Loading road network…',
@@ -79,10 +98,10 @@
     '名称': 'Name', '节点': 'Node', '删除': 'Delete',
 
     /* 开发编辑器 */
-    '复制 JSON': 'Copy JSON', '下载': 'Download', '清空': 'Clear',
+    '复制 JSON': 'Copy JSON', '下载': 'Download',
     '撤销上点': 'Undo vertex', '完成路径': 'Finish path', '放弃': 'Discard',
     '导出 OR 图': 'Export OR graph',
-    '开发模式': 'Editor',
+    '开发模式': 'Editor', '地点': 'Points', '路径': 'Paths',
     '草稿是空的': 'Draft is empty',
     '没有正在绘制的草稿': 'No draft in progress',
     '已放弃草稿': 'Draft discarded',
@@ -98,10 +117,19 @@
     '还没有路径 · 切到本页签后单击地图加点': 'No paths yet · click the map to draw',
     '还没有地点数据': 'No places yet', '没有找到': 'No matches',
     '附近没有地点': 'No nearby places', '未选择地点': 'Nothing selected',
-    '已选择': 'Selected', '找到': 'Found'
+    '已选择': 'Selected', '找到': 'Found',
+    '单击地图落点 · 坐标即 assets/map.jpg 原始像素':
+      'Click to drop a point · coordinates are pixels of assets/map.jpg',
+    '单击地图依序加点，橙色虚线为草稿；完成后填 time / 风景 / 舒适':
+      'Click to add vertices · the orange dashed line is the draft · then fill in time / scenery / comfort',
+    'Happiness 维度权重 Weights': 'Happiness dimension weights',
+    'Happiness 维度权重': 'Happiness dimension weights',
+    '风景 Scenery 权重': 'Scenery weight',
+    '舒适 Comfort 权重': 'Comfort weight',
+    '融洽 Harmony 权重': 'Harmony weight'
   };
 
-  /* POI 名称来自数据，用数据自带的 nameEn 补英文（不手翻地名） */
+  /* POI 名称取自数据的 nameEn（不手翻地名） */
   var poiCache = null;
   function poiNames() {
     if (poiCache) return poiCache;
@@ -119,9 +147,8 @@
     return null;
   }
 
-  /* 带数字 / 拼接的复合文案：正则 → English（按顺序，特殊的放前面） */
+  /* 带数字 / 拼接的复合文案：正则 → English（特殊的放前面） */
   var RULES = [
-    /* 选点确认条：✓ 人1起点已设为 / ✓ 人2终点已设为 …（<strong> 打断前的文本节点） */
     { re: /^✓ 人[12](起点|终点)[12]?已设为$/, en: 'Origin/destination set to' },
     { re: /^已 1 个顶点/, en: '1 vertex · add at least one more' },
     { re: /^已 \d+ 个顶点 · 继续单击加点/, en: 'keep clicking, or finish the path' },
@@ -166,46 +193,59 @@
     { re: /^暂无路径/, en: 'No paths yet · draw with ?edit=1' }
   ];
 
-  /* 纯英文的技术字段行 → 中文（开发编辑器里的 id/happiness/time 摘要） */
+  /* 纯英文的技术字段行 → 中文 */
   var EN_RULES = [
     { re: /^r\d+ · happiness/, zh: '路线 · 幸福度 · 时间' }
   ];
 
-  /* 独立纯英文文案 → 中文（多数英文副标题已有中文主标题，见 SKIP_TEXT_SEL） */
+  /* 独立纯英文文案 → 中文 */
   var EN = {
     'min': '分钟', 'm': '米', 'english': '英文', 'name': '名称',
     'time': '时间', 'node': '节点', 'h': '幸福度',
     'study': '学习', 'food': '餐饮', 'sport': '运动',
     'dorm': '住宿', 'life': '生活', 'other': '其他',
-    '≈75 m': '约 75 米', '≈150 m': '约 150 米', '≈300 m': '约 300 米'
+    '≈75 m': '约 75 米', '≈150 m': '约 150 米', '≈300 m': '约 300 米',
+    'solo': '单人', 'duo': '双人', 'route': '规划', 'clear': '清除',
+    'reset': '重置', 'select': '选择', 'close': '关闭',
+    'origin': '起点', 'destination': '终点', 'search': '搜索',
+    'routes': '路线方案', 'personalize': '个性化', 'editor': '开发模式',
+    'points': '地点', 'paths': '路径', 'download': '下载',
+    'discard': '放弃', 'radius': '检索半径', 'results': '搜索结果',
+    'happiness': '幸福度', 'together': '共处', 'scenery': '风景',
+    'comfort': '舒适', 'balanced': '均衡', 'fastest': '最快'
   };
 
   /* 这些拉丁词只是单位 / 缩写 / 术语，出现它们不代表「已有英文译文」 */
   var TERMS = /^(min|m|h|h1|h2|poi|or|ai|json|dp|svg|css|id|http|https|pareto|graphnode|happiness|time|ws|wc|alpha|edit|url|px|em|t0|s1|s2|w|c|t|sigma|max)$/i;
 
-  /* 文本节点父元素属于这些容器时跳过：它们本身已是「中文主 + 英文副」的排版 */
-  var SKIP_TEXT_SEL = [
-    'script', 'style', 'svg', 'noscript', 'template', '.i18n-sub',
-    '.win__title', '.win__title-en', '.prefs-row__label', '.prefs-row__en',
-    '.prefs-intro', '.prefs-intro__en', '.poi-capsule__en',
-    '.picker__title', '.picker__title-en', '.picker-tab', '.picker-tab__en',
-    '.picker__hint', '.picker__hint-en',
-    '.picker-empty', '.search-empty', '.search-hint', '.pick-empty',
-    '.search-item__en', '.pick-item__en'
+  /* 完全不处理的节点 */
+  var NO_TEXT_SEL = 'script, style, svg, noscript, template, .i18n-sub';
+
+  /* 英文副标题元素：中文模式隐藏、英文模式显示（文本由本层接管） */
+  var SUB_EN_SEL = [
+    '.win__title-en', '.prefs-intro__en', '.prefs-row__en',
+    '.poi-capsule__en', '.search-item__en', '.pick-item__en',
+    '.picker__title-en', '.picker-tab__en', '.picker__hint-en'
   ].join(',');
 
-  /* 数据类容器：POI 名、路径链、纯数值——是内容不是界面文案，不强行翻译 */
-  var DATA_SEL = [
+  /* 中文主标题 / 名称容器：旁边有英文副标题，英文模式让位给它 */
+  var PAIR_ZH_SEL = [
+    '.win__title', '.prefs-intro', '.prefs-row__label',
     '.poi-capsule__zh', '.search-item__name', '.pick-item__name',
-    '.solo-card__path', '.routes-summary__od', '.nav-field__tag',
+    '.picker__title', '.picker-tab', '.picker__hint'
+  ].join(',');
+
+  /* 数据类容器：坐标、距离、路径链、数值——是内容不是界面文案，两种语言都原样 */
+  var DATA_SEL = [
+    '.solo-card__path', '.routes-summary__od',
     '.picker-xy', '.picker-row__idx', '.prefs-row__val',
-    '.solo-card__rank', '.nav-route__who', '.pick-item__dist',
-    '.search-item__dist', '.route-card__nums strong'
+    '.solo-card__rank', '.pick-item__dist', '.search-item__dist',
+    '.route-card__nums strong'
   ].join(',');
 
   var ATTRS = ['title', 'aria-label', 'placeholder', 'alt'];
 
-  /* ---------------- 2. 判定 ---------------- */
+  /* ---------------- 2. 判定与翻译 ---------------- */
 
   function hasCJK(s) { return /[\u4e00-\u9fff]/.test(s); }
 
@@ -222,165 +262,298 @@
       || /^[A-Za-z]\s*[\d.]+([·/][\d.\sA-Za-z]*)?$/.test(s);
   }
 
-  /** 返回 {status:'bilingual'|'ok'|'skip'|'missing', en} */
-  function resolve(raw) {
-    var s = String(raw == null ? '' : raw).trim();
-    if (!s) return { status: 'skip', en: '' };
-
-    if (hasCJK(s)) {
-      if (hasRealEnglish(s)) return { status: 'bilingual', en: '' };
-      if (ZH[s]) return { status: 'ok', en: ZH[s] };
-      var pm = poiNames();
-      if (pm && Object.prototype.hasOwnProperty.call(pm, s)) {
-        return pm[s] ? { status: 'ok', en: pm[s] } : { status: 'skip', en: '' };
-      }
-      for (var i = 0; i < RULES.length; i++) {
-        if (RULES[i].re.test(s)) return { status: 'ok', en: RULES[i].en };
-      }
-      return { status: 'missing', en: '' };
+  function lookupZh(s) {
+    if (ZH[s]) return ZH[s];
+    var pm = poiNames();
+    if (pm && Object.prototype.hasOwnProperty.call(pm, s)) return pm[s] || null;
+    for (var i = 0; i < RULES.length; i++) {
+      if (RULES[i].re.test(s)) return RULES[i].en;
     }
-
-    if (isSymbolOnly(s)) return { status: 'skip', en: '' };
-    var key = s.toLowerCase();
-    if (EN[key]) return { status: 'ok', en: EN[key] };
-    for (var k = 0; k < EN_RULES.length; k++) {
-      if (EN_RULES[k].re.test(s)) return { status: 'ok', en: EN_RULES[k].zh };
-    }
-    return { status: 'missing', en: '' };
+    return null;
   }
 
-  /* ---------------- 3. DOM 处理 ---------------- */
+  function lookupEn(s) {
+    var key = s.toLowerCase();
+    if (EN[key]) return EN[key];
+    for (var k = 0; k < EN_RULES.length; k++) {
+      if (EN_RULES[k].re.test(s)) return EN_RULES[k].zh;
+    }
+    return null;
+  }
+
+  /* 「中文 English」并排 → 拆成单语两份；拆不了返回 null */
+  function splitPair(s) {
+    var last = -1;
+    for (var i = s.length - 1; i >= 0; i--) {
+      if (/[\u4e00-\u9fff]/.test(s.charAt(i))) { last = i; break; }
+    }
+    if (last < 0) return null;
+    var m = /[A-Za-z]/.exec(s.slice(last + 1));
+    if (!m) return null;
+    var cut = last + 1 + m.index;
+    var zh = s.slice(0, cut).trim().replace(/[\s·・/、,，]+$/, '');
+    var en = s.slice(cut).trim();
+    if (!zh || !en) return null;
+    if (hasRealEnglish(zh)) return null;   /* 英文在前（如 Pareto 方案）不拆 */
+    /* 尾部只是缩写术语（复制 JSON / 总 H / 导出 OR 图）时不拆，交给精确词典，
+       否则中文模式会把 "JSON"/"H" 吃掉，变成 "复制"/"总"。 */
+    if (/^[A-Za-z0-9]+$/.test(en) && TERMS.test(en)) return null;
+    return { zh: zh, en: en };
+  }
 
   function matches(el, sel) {
     return !!(el && el.nodeType === 1 && el.matches && el.matches(sel));
   }
 
+  /* 中文主标题旁边是否有独立的英文副标题元素 */
+  function hasPairedEn(p) {
+    if (!p) return false;
+    if (p.querySelector && p.querySelector(SUB_EN_SEL)) return true;
+    if (p.parentElement && p.parentElement.querySelector &&
+        p.parentElement.querySelector(SUB_EN_SEL)) return true;
+    return false;
+  }
+
+  /** 由「业务原文」计算 {zh, en}。node 只有 parentElement 被用到，属性也复用此函数。 */
+  function translations(s, p) {
+    if (matches(p, SUB_EN_SEL)) return { zh: '', en: s };
+    if (matches(p, PAIR_ZH_SEL)) {
+      return hasPairedEn(p)
+        ? { zh: s, en: '' }
+        : { zh: s, en: lookupZh(s) || s };
+    }
+    if (matches(p, DATA_SEL)) return { zh: s, en: s };
+
+    var pair = splitPair(s);
+    if (pair) return pair;
+
+    if (hasCJK(s)) return { zh: s, en: lookupZh(s) || s };
+    if (isSymbolOnly(s)) return { zh: s, en: s };
+    return { zh: lookupEn(s) || s, en: s };
+  }
+
+  /* ---------------- 3. 语言状态 ---------------- */
+
+  var lang = 'zh';
+  try {
+    var saved = global.localStorage && global.localStorage.getItem(STORE_KEY);
+    if (saved === 'en' || saved === 'zh') lang = saved;
+  } catch (e) { /* file:// 下可能禁用存储 */ }
+
+  var textNodes = [];
+  var attrEls = [];
+  var applying = false;
+
+  function current(pair) { return lang === 'en' ? pair.en : pair.zh; }
+
+  /* ---------------- 4. DOM 处理 ---------------- */
+
+  function applyText(node) {
+    if (!node || node.nodeType !== 3) return;
+    var p = node.parentElement;
+    if (!p || matches(p, NO_TEXT_SEL)) return;
+    if (p.closest && p.closest('[data-i18n-keep]')) return;  /* 语言按钮本身 */
+
+    var raw = node.nodeValue;
+    var lead = (raw.match(/^\s*/) || [''])[0];
+    var trail = (raw.match(/\s*$/) || [''])[0];
+    var s = raw.trim();
+    /* 当前语言下这个节点可能是空的（中文模式的英文副标题 / 英文模式的中文主标题）。
+       仍要按 _biRaw 重建缓存并应用，否则 refresh() 之后切换语言它就永远是空。 */
+    if (!s && node._biRaw === undefined) return;
+
+    if (node._biRaw === undefined) {
+      node._biRaw = s;
+      node._biLead = lead;
+      node._biTrail = trail;
+    }
+    if (!node._bi) {
+      node._bi = translations(node._biRaw, p);
+      textNodes.push(node);
+    }
+    var val = node._biLead + current(node._bi) + node._biTrail;
+    if (node.nodeValue !== val) node.nodeValue = val;
+  }
+
   function applyAttrs(el) {
     if (!el || el.nodeType !== 1 || !el.getAttribute) return;
+    if (el.hasAttribute && el.hasAttribute('data-i18n-keep')) return;
+    if (!el._biAttrs) { el._biAttrs = {}; attrEls.push(el); }
     ATTRS.forEach(function (attr) {
       var cur = el.getAttribute(attr);
       if (cur == null || cur === '') return;
       var storeKey = 'data-bi-o-' + attr;
       var orig = el.getAttribute(storeKey);
       if (orig === null) { orig = cur; el.setAttribute(storeKey, orig); }
-      var r = resolve(orig);
-      var target = r.status === 'ok' ? orig + ' ' + r.en : orig;
-      if (el.getAttribute(attr) !== target) el.setAttribute(attr, target);
+      if (!el._biAttrs[attr]) el._biAttrs[attr] = translations(orig.trim(), el);
+      var pair = el._biAttrs[attr];
+      var lead = (orig.match(/^\s*/) || [''])[0];
+      var trail = (orig.match(/\s*$/) || [''])[0];
+      var val = lead + current(pair) + trail;
+      if (el.getAttribute(attr) !== val) el.setAttribute(attr, val);
     });
-  }
-
-  function findSub(node) {
-    var n = node.nextSibling;
-    if (n && n.nodeType === 1 && n.classList && n.classList.contains('i18n-sub')) return n;
-    return null;
-  }
-
-  function applyText(node) {
-    if (!node || node.nodeType !== 3) return;
-    var s = node.nodeValue.trim();
-    if (!s) return;
-    var p = node.parentElement;
-    if (!p) return;
-    if (matches(p, SKIP_TEXT_SEL)) return;
-
-    var r = resolve(s);
-    var sub = findSub(node);
-
-    if (r.status !== 'ok') {
-      if (sub) sub.parentNode.removeChild(sub);
-      return;
-    }
-    if (sub && sub.getAttribute('data-bi') === s && sub.textContent === r.en) return;
-    if (sub) sub.parentNode.removeChild(sub);
-
-    var span = doc.createElement('span');
-    span.className = 'i18n-sub';
-    span.setAttribute('data-bi', s);
-    span.textContent = r.en;
-    if (node.nextSibling) p.insertBefore(span, node.nextSibling);
-    else p.appendChild(span);
   }
 
   function scan(root) {
     if (!root) return;
     if (root.nodeType === 3) { applyText(root); return; }
     if (root.nodeType !== 1) return;
+    if (root.closest && root.closest('[data-i18n-keep]')) return;
 
     applyAttrs(root);
     if (root.querySelectorAll) {
       var els = root.querySelectorAll('*');
       for (var i = 0; i < els.length; i++) applyAttrs(els[i]);
     }
-    if (matches(root, SKIP_TEXT_SEL)) return;
+    if (matches(root, NO_TEXT_SEL)) return;
 
-    var tw = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */, null, false);
+    var tw = doc.createTreeWalker(root, 4 /* SHOW_TEXT */, null, false);
     var n;
-    while ((n = tw.nextNode())) {
-      if (n.parentElement && matches(n.parentElement, SKIP_TEXT_SEL)) continue;
-      applyText(n);
-    }
+    while ((n = tw.nextNode())) applyText(n);
   }
 
-  /* ---------------- 4. 自检 ---------------- */
+  /* ---------------- 5. 自检 ---------------- */
 
-  function isDataText(node, s) {
-    var p = node.parentElement;
-    if (p && matches(p, DATA_SEL)) return true;
-    if (p && p.classList && p.classList.contains('nav-field__text') && !/点击选择/.test(s)) return true;
-    if (/[→／]/.test(s) && !/(限时|方案|幸福|共处|路径|起点|终点|规划)/.test(s)) return true;
-    return false;
-  }
-
+  /** 列出英文模式仍会显示中文（或中文模式仍显示英文且无译文）的文案 */
   function audit() {
     var out = [];
-    if (!doc.body) return out;
-    var tw = doc.createTreeWalker(doc.body, 4, null, false);
-    var n;
-    while ((n = tw.nextNode())) {
-      var s = n.nodeValue.trim();
-      if (!s) continue;
-      if (matches(n.parentElement, SKIP_TEXT_SEL)) continue;
-      var r = resolve(s);
-      if (r.status === 'ok' || r.status === 'bilingual' || r.status === 'skip') continue;
-      if (isDataText(n, s)) continue;
-      if (r.status === 'missing' && !hasCJK(s) && isSymbolOnly(s)) continue;
-      out.push({
-        lang: hasCJK(s) ? 'zh-only' : 'en-only',
-        text: s.slice(0, 90),
-        where: (n.parentElement && (n.parentElement.getAttribute('class') || '')) || ''
-      });
+    function push(langTag, s, where) {
+      out.push({ lang: langTag, text: String(s).slice(0, 90), where: where || '' });
     }
+    textNodes.forEach(function (n) {
+      if (!n.isConnected || !n._bi) return;
+      var c = n._bi;
+      var where = (n.parentElement && (n.parentElement.getAttribute('class') || '')) || '';
+      if (hasCJK(c.en)) push('en-mode-still-zh', c.en, where);
+      if (c.zh === c.en && hasRealEnglish(c.zh) && !hasCJK(c.zh)) push('zh-mode-still-en', c.zh, where);
+    });
+    attrEls.forEach(function (el) {
+      if (!el.isConnected || !el._biAttrs) return;
+      Object.keys(el._biAttrs).forEach(function (a) {
+        var c = el._biAttrs[a];
+        if (hasCJK(c.en)) push('en-mode-still-zh', c.en, el.getAttribute('class') + '@' + a);
+      });
+    });
     return out;
   }
 
-  /* ---------------- 5. 安装 ---------------- */
+  /* ---------------- 6. 切换 / 安装 ---------------- */
+
+  function syncButton() {
+    var btn = doc.getElementById('btn-lang');
+    if (!btn) return;
+    btn.setAttribute('data-lang', lang);
+    btn.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
+  }
+
+  function applyAll() {
+    applying = true;
+    textNodes = textNodes.filter(function (n) { return n.isConnected; });
+    attrEls = attrEls.filter(function (el) { return el.isConnected; });
+    textNodes.forEach(function (n) {
+      if (!n._bi) return;
+      var val = n._biLead + current(n._bi) + n._biTrail;
+      if (n.nodeValue !== val) n.nodeValue = val;
+    });
+    attrEls.forEach(function (el) {
+      if (!el._biAttrs) return;
+      Object.keys(el._biAttrs).forEach(function (a) {
+        var orig = el.getAttribute('data-bi-o-' + a);
+        if (orig == null) return;
+        var lead = (orig.match(/^\s*/) || [''])[0];
+        var trail = (orig.match(/\s*$/) || [''])[0];
+        var val = lead + current(el._biAttrs[a]) + trail;
+        if (el.getAttribute(a) !== val) el.setAttribute(a, val);
+      });
+    });
+    applying = false;
+  }
+
+  function setLang(next) {
+    lang = (next === 'en') ? 'en' : 'zh';
+    try { global.localStorage && global.localStorage.setItem(STORE_KEY, lang); } catch (e) {}
+    if (doc.documentElement) {
+      doc.documentElement.setAttribute('data-lang', lang);
+      doc.documentElement.setAttribute('lang', lang === 'en' ? 'en' : 'zh-CN');
+    }
+    applyAll();
+    syncButton();
+    if (global.NavI18n) global.NavI18n.onChange && global.NavI18n.onChange(lang);
+    return lang;
+  }
+
+  function toggle() { return setLang(lang === 'zh' ? 'en' : 'zh'); }
+
+  /** 重算译文（POI 名 / 词典热更新后），保留业务原文 _biRaw，不会把译文当原文 */
+  function refresh() {
+    poiCache = null;
+    textNodes.forEach(function (n) { delete n._bi; });
+    attrEls.forEach(function (el) { delete el._biAttrs; });
+    textNodes.length = 0;
+    attrEls.length = 0;
+    scan(doc.body || doc.documentElement);
+  }
 
   var mo = null;
   function install() {
     if (!doc.documentElement) return;
+    doc.documentElement.setAttribute('data-lang', lang);
+    doc.documentElement.setAttribute('lang', lang === 'en' ? 'en' : 'zh-CN');
+
+    var btn = doc.getElementById('btn-lang');
+    if (btn && !btn._biBound) {
+      btn._biBound = true;
+      btn.addEventListener('click', toggle);
+    }
+    syncButton();
     scan(doc.body || doc.documentElement);
+
     if (mo) return;
     mo = new MutationObserver(function (muts) {
+      if (applying) return;
       for (var i = 0; i < muts.length; i++) {
         var m = muts[i];
-        if (m.type === 'characterData') { scan(m.target); continue; }
+        if (m.type === 'characterData') {
+          var n = m.target;
+          if (n.nodeType !== 3 || !n._bi) { scan(n); continue; }
+          var zhFull = n._biLead + n._bi.zh + n._biTrail;
+          var enFull = n._biLead + n._bi.en + n._biTrail;
+          if (n.nodeValue !== zhFull && n.nodeValue !== enFull) {
+            /* 业务写入了新文案：更新原文并重算 */
+            var raw = n.nodeValue;
+            n._biRaw = raw.trim();
+            n._biLead = (raw.match(/^\s*/) || [''])[0];
+            n._biTrail = (raw.match(/\s*$/) || [''])[0];
+            delete n._bi;
+            applyText(n);
+          }
+          continue;
+        }
         if (!m.addedNodes) continue;
         for (var j = 0; j < m.addedNodes.length; j++) scan(m.addedNodes[j]);
       }
     });
     mo.observe(doc.documentElement, { childList: true, subtree: true, characterData: true });
+
+    /* NavApp 稍后才把 POI 数据挂上来，重算一次让地名也能拿到 nameEn */
+    global.setTimeout(refresh, 150);
+    global.setTimeout(refresh, 900);
+    global.addEventListener && global.addEventListener('load', refresh);
   }
 
   global.NavI18n = {
-    version: '1.0',
-    refresh: function () { scan(doc.body); },
+    version: '2.0',
+    lang: function () { return lang; },
+    setLang: setLang,
+    toggle: toggle,
+    refresh: refresh,
     audit: audit,
-    resolve: resolve
+    resolve: function (s) { return translations(String(s || '').trim(), null); },
+    onChange: null
   };
 
   if (doc.readyState === 'loading') {
     doc.addEventListener('DOMContentLoaded', install);
-    scan(doc.documentElement);
   } else {
     install();
   }

@@ -517,8 +517,12 @@
     if (!state.graphData || !Array.isArray(nodePath) || !nodePath.length) return '';
     var names = {};
     (state.graphData.nodes || []).forEach(function (n) { names[n.id] = n.name; });
-    return nodePath.map(function (id) { return names[id] || id; })
-      .filter(function (nm) { return !hiddenName(nm); }).join(' → ');
+    var vis = nodePath.map(function (id) { return names[id] || id; })
+      .filter(function (nm) { return !hiddenName(nm); });
+    // 兜底：连续同名折叠（求解器已做简单路径投影，这里防止任何残留的刷分环）
+    var out = [];
+    vis.forEach(function (nm) { if (!out.length || out[out.length - 1] !== nm) out.push(nm); });
+    return out.join(' → ');
   }
 
   function renderSoloPanel(sum) {
@@ -621,10 +625,6 @@
       });
     });
 
-    var shortcut = $('btn-plan');
-    if (shortcut) shortcut.addEventListener('click', function () {
-      setActive(true); setMode(MODES.duo);
-    });
     var routesBtn = $('btn-routes');
     if (routesBtn) routesBtn.addEventListener('click', function () {
       setActive(!state.active);
@@ -632,10 +632,6 @@
     });
     var planBtn = $('btn-nav-plan');
     if (planBtn) planBtn.addEventListener('click', plan);
-    var fit = $('btn-fit-route');
-    if (fit) fit.addEventListener('click', function () {
-      if (state.mode === MODES.solo) fitSolo(currentSolo()); else fitRoute();
-    });
     var clear = $('btn-nav-clear');
     if (clear) clear.addEventListener('click', clearAll);
 

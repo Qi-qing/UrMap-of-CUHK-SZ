@@ -501,7 +501,13 @@ html[data-theme="dark"] .map-image {
 html[data-theme="dark"] #btn-theme .icon-sun { display: block; }
 html[data-theme="dark"] #btn-theme .icon-moon { display: none; }
 
-/* --- 右上角：个性化 / 主题 --- */
+/* --- 右上角：中/EN 切换 · 个性化 · 主题 --- */
+#btn-lang {
+  position: absolute;
+  top: var(--gap);
+  right: calc(var(--gap) + var(--ctrl-size) + 0.5rem);
+}
+
 #btn-personalize {
   position: absolute;
   top: var(--gap);
@@ -510,9 +516,41 @@ html[data-theme="dark"] #btn-theme .icon-moon { display: none; }
 
 #btn-theme {
   position: absolute;
-  top: calc(var(--gap) + (var(--ctrl-size) + 0.75rem) * 2);
+  top: calc(var(--gap) + var(--ctrl-size) + 0.75rem);
   right: var(--gap);
 }
+
+/* 胶囊形语言切换钮：两个选项常显，当前语言高亮 */
+.lang-btn {
+  height: var(--ctrl-size);
+  min-width: 4.5rem;
+  padding: 0 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  background: var(--panel-solid);
+  color: var(--text);
+  box-shadow: var(--shadow-btn);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: transform var(--ms-micro) var(--ease-micro),
+              box-shadow var(--ms-micro) var(--ease-micro),
+              background-color var(--ms-theme) var(--ease-micro);
+}
+
+.lang-btn:hover { box-shadow: var(--shadow-btn-hover); transform: translateY(-1px); }
+.lang-btn:active { transform: scale(0.96); }
+.lang-btn:focus-visible {
+  outline: 0.125rem solid var(--primary);
+  outline-offset: 0.125rem;
+}
+.lang-btn__opt { opacity: 0.42; transition: opacity 160ms, color 160ms; }
+.lang-btn__sep { opacity: 0.28; font-weight: 400; }
+html[data-lang="zh"] .lang-btn__opt--zh,
+html[data-lang="en"] .lang-btn__opt--en { opacity: 1; color: var(--primary); }
 
 /* --- 底部搜索框：居中胶囊，约占视口宽 75%，两侧留空 --- */
 .searchbar {
@@ -2105,25 +2143,12 @@ html[data-theme="dark"] {
 }
 
 /* ---------- 导航按钮定位 ---------- */
-#btn-plan {
-  position: absolute;
-  top: calc(var(--gap) + (var(--ctrl-size) + 0.75rem) * 2);
-  right: var(--gap);
-}
-#btn-theme {
-  top: calc(var(--gap) + var(--ctrl-size) + 0.75rem);
-}
 .routes-entry {
   position: absolute;
   right: var(--gap);
   bottom: var(--gap);
 }
 .routes-entry.is-on { background: var(--primary); color: #FFFFFF; }
-.fit-entry {
-  position: absolute;
-  right: var(--gap);
-  bottom: calc(var(--gap) + var(--search-h) + 1.75rem + var(--ctrl-size) * 2 + 0.5rem);
-}
 
 /* ---------- 起终点徽标（SVG 多方案层已移除，仅保留 DOM 徽标） ---------- */
 .nav-od-layer { position: absolute; inset: 0; pointer-events: none; }
@@ -2559,20 +2584,18 @@ html[data-theme="dark"] .nav-confirm--done::before { background: #4ADE80; }
 }
 
 /* ==========================================================================
- * 12. 界面双语副文本（js/i18n.js 运行时插入）
- *     中文/英文主文案后跟一个弱化小字译文，不改动各业务模块的排版。
+ * 12. 界面语言切换（js/i18n.js v2.0，中 / EN）
+ *     中文模式只显示中文，英文模式只显示英文，不再插入并排小字译文。
+ *     英文副标题元素在中文模式隐藏，避免空元素撑出多余行高。
  * ========================================================================== */
-.i18n-sub {
-  display: inline;
-  margin-left: .34em;
-  font-size: .76em;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.2;
-  opacity: .58;
-  pointer-events: none;
-}
-html[data-theme="dark"] .i18n-sub { opacity: .5; }
-/* 单字徽标 / 小按钮再收紧一点，避免撑破热区 */
-.nav-field__tag .i18n-sub,
-.picker-btn--sm .i18n-sub { font-size: .68em; margin-left: .2em; }
+.i18n-sub { display: none; }   /* 兼容残留的 v1 并排小字 */
+
+html[data-lang="zh"] .win__title-en,
+html[data-lang="zh"] .prefs-intro__en,
+html[data-lang="zh"] .prefs-row__en,
+html[data-lang="zh"] .poi-capsule__en,
+html[data-lang="zh"] .search-item__en,
+html[data-lang="zh"] .pick-item__en,
+html[data-lang="zh"] .picker__title-en,
+html[data-lang="zh"] .picker-tab__en,
+html[data-lang="zh"] .picker__hint-en { display: none; }

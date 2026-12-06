@@ -26,6 +26,21 @@
 
   var EPS = 1e-9;
   var NEG = -Infinity;
+
+  /** 环消除：保留节点首次出现，剪掉环内重复段（简单路径投影） */
+  function _simplifyPath(np) {
+    var out = [], pos = Object.create(null);
+    for (var i = 0; i < np.length; i++) {
+      var id = np[i];
+      if (pos[id] !== undefined) {
+        var k = pos[id];
+        for (var j = k + 1; j < out.length; j++) delete pos[out[j]];
+        out.length = k + 1;
+      } else { pos[id] = out.length; out.push(id); }
+    }
+    return out;
+  }
+
   var DEFAULT_DELTA = 1.0;     // 分钟；浏览器实测 1min 十余万状态，几十毫秒
 
   function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
@@ -399,13 +414,109 @@
       if (!acts) continue;
       var r = this.reconstruct(acts, run);
       r.timeMin = t * inst.delta;
+      // --- 简单路径投影：DP 在固定预算分母下会靠重复走高风景边刷分，
+      //     这里把路径投影为不重复节点的简单路径，并按真实路径重算时间/幸福度 ---
+      var eById = Object.create(null);
+      for (var z = 0; z < this.graph.edges.length; z++) eById[this.graph.edges[z].id] = this.graph.edges[z];
+      function findDir(a, b) {
+        for (var q = 0; q < this.directed.length; q++) {
+          var dd = this.directed[q];
+          if (dd.u === a && dd.v === b) return dd;
+        }
+        return null;
+      }
+      var findDirB = findDir.bind(this);
+      function project(np) {
+        var simple = _simplifyPath(np), dirs = [], mins = 0;
+        for (var i = 0; i < simple.length - 1; i++) {
+          var d = findDirB(simple[i], simple[i + 1]);
+          if (!d) return null;
+          dirs.push(d);
+          mins += num(eById[d.id].time, 0);
+        }
+        return { np: simple, dirs: dirs, mins: mins };
+      }
+      var pj = project(r.nodePath);
+      if (!pj || pj.np.length < 2) continue;
+      var pj2 = (r.person2Path && r.person2Path.length > 1) ? project(r.person2Path) : null;
+      r.nodePath = pj.np;
+      r.timeMin = pj.mins;
+      function toPoints(dirs) {
+        var pts = [];
+        for (var q = 0; q < dirs.length; q++) {
+          var ed = eById[dirs[q].id], arr = ed.points || [];
+          var rev = (ed.v === dirs[q].u && ed.u === dirs[q].v);
+          if (rev) arr = arr.slice().reverse();
+          for (var k = pts.length ? 1 : 0; k < arr.length; k++) pts.push({ x: arr[k][0], y: arr[k][1] });
+        }
+        return pts;
+      }
+      r.points = toPoints(pj.dirs);
+      r.edgeIds = pj.dirs.map(function (d) { return d.id; });
+      if (pj2) { r.person2Path = pj2.np; r.points2 = toPoints(pj2.dirs); }
+      var ww = inst.ws1, wcc = inst.wc1, den = ww + wcc;
+      if (den <= 0) { ww = 1; wcc = 0; den = 1; }
+      var tw = 0, th = 0;
+      pj.dirs.forEach(function (d) {
+        var e = eById[d.id], tt = num(e.time, 0);
+        tw += tt; th += tt * (ww * num(e.scenery,0) + wcc * num(e.comfort,0)) / den;
+      });
+      r.happiness = tw > EPS ? th / tw : 0;
+      r.S1 = th;
+
+      // 双人：按投影后的两条简单路径重算共处时长与共处段（同一有向边即共走）
+      var sharedSet = Object.create(null), sharedMin = 0;
+      if (pj2) {
+        pj2.dirs.forEach(function (d) {
+          sharedSet[d.id + '|' + d.u + '|' + d.v] = num(eById[d.id].time, 0);
+        });
+        pj.dirs.forEach(function (d) {
+          var k = d.id + '|' + d.u + '|' + d.v;
+          if (sharedSet[k] !== undefined) sharedMin += sharedSet[k];
+        });
+      }
+      r.C = sharedMin;
+      var S2 = 0, tw2 = 0;
+      if (pj2) {
+        var w2 = inst.ws2, c2 = inst.wc2, d2 = w2 + c2;
+        if (d2 <= 0) { w2 = ww; c2 = wcc; d2 = den; }
+        pj2.dirs.forEach(function (d) {
+          var e = eById[d.id], tt = num(e.time, 0);
+          tw2 += tt; S2 += tt * (w2 * num(e.scenery,0) + c2 * num(e.comfort,0)) / d2;
+        });
+      }
+      r.S2 = S2;
+      var smax0 = this.smax[0], smax1 = this.smax[1];
+      r.H1 = (inst.ws1 * r.S1) / (Math.max(pj.mins, EPS) * smax0) +
+             (inst.wc1 * r.C) / Math.max(pj.mins, EPS);
+      r.H2 = pj2
+        ? (inst.ws2 * S2) / (Math.max(pj2.mins, EPS) * smax1) +
+          (inst.wc2 * r.C) / Math.max(pj2.mins, EPS)
+        : 0;
+      r.H = r.H1 + r.H2;
+
+      var segs = [];
+      function pushSegs(dirs, sharedSet) {
+        var acc = 0;
+        dirs.forEach(function (d) {
+          var e = eById[d.id], tt = num(e.time, 0);
+          var k = d.id + '|' + d.u + '|' + d.v;
+          var sh = !!(sharedSet && sharedSet[k] !== undefined);
+          segs.push({ kind: 'move', edge: d.id, from: d.u, to: d.v,
+            t0: acc, t1: acc + tt, shared: sh });
+          acc += tt;
+        });
+      }
+      pushSegs(pj.dirs, sharedSet);
+      if (pj2) pushSegs(pj2.dirs, sharedSet);
+      r.segments = segs;
       cand.push(r);
     }
 
     // 按 (time, happiness) 取非支配；同一时刻只留最优
     var byTime = Object.create(null);
     cand.forEach(function (r) {
-      var k = r.timeMin.toFixed(3);
+      var k = r.nodePath.join('|') + '#' + (r.person2Path ? r.person2Path.join('|') : '');
       if (!byTime[k] || r.happiness > byTime[k].happiness) byTime[k] = r;
     });
     var list = Object.keys(byTime).map(function (k) { return byTime[k]; })
@@ -443,6 +554,91 @@
     return front;
   };
 
+
+  /**
+   * 单人简单路径枚举：DFS 枚举不重复节点的路径，按每条路径的真实边权
+   * 计算时间/风景/舒适，构造与 DP 兼容的 front 候选，再取 Pareto 非支配。
+   * 这是绕圈刷分的根治方案——简单路径不可能在一条边上反复走。
+   */
+  function enumerateSimplePaths(engine, inst, graph, budget) {
+    var eById = Object.create(null), adj = Object.create(null);
+    (graph.nodes || []).forEach(function (n) { adj[n.id] = []; });
+    (graph.edges || []).forEach(function (e) {
+      eById[e.id] = e;
+      if (adj[e.u] && adj[e.v]) { adj[e.u].push(e); adj[e.v].push(e); }
+    });
+    var o = inst.o1, d = inst.d1;
+    var MAX_NODES = Math.min((graph.nodes || []).length, 18);
+    var LIMIT = 4000;
+    var raw = [];
+    (function dfs(u, seen, np, edgeIds, mins, th) {
+      if (raw.length >= LIMIT) return;
+      if (u === d) {
+        if (np.length >= 2) raw.push({ np: np.slice(), edgeIds: edgeIds.slice(), mins: mins, th: th });
+        return;
+      }
+      if (np.length >= MAX_NODES) return;
+      var es = adj[u] || [];
+      for (var i = 0; i < es.length; i++) {
+        var e = es[i], v = (e.u === u) ? e.v : e.u;
+        if (seen[v]) continue;
+        var tt = num(e.time, 0);
+        if (mins + tt > budget + EPS) continue;
+        var hh = (inst.ws1 * num(e.scenery,0) + inst.wc1 * num(e.comfort,0)) /
+                 Math.max(inst.ws1 + inst.wc1, EPS);
+        seen[v] = 1; np.push(v); edgeIds.push(e.id);
+        dfs(v, seen, np, edgeIds, mins + tt, th + tt * hh);
+        np.pop(); edgeIds.pop(); delete seen[v];
+      }
+    })(o, Object.create(null), [o], [], 0, 0);
+
+    var cand = raw.map(function (r) {
+      var h = r.mins > EPS ? r.th / r.mins : 0;
+      var pts = [];
+      r.edgeIds.forEach(function (eid, qi) {
+        var ed = eById[eid], arr = ed.points || [];
+        var rev = (ed.v === r.np[qi] && ed.u === r.np[qi + 1]);
+        if (rev) arr = arr.slice().reverse();
+        for (var k = pts.length ? 1 : 0; k < arr.length; k++) pts.push({ x: arr[k][0], y: arr[k][1] });
+      });
+      var segs = [], acc = 0;
+      r.edgeIds.forEach(function (eid, qi) {
+        var tt = num(eById[eid].time, 0);
+        segs.push({ kind: 'move', edge: eid, from: r.np[qi], to: r.np[qi + 1],
+          t0: acc, t1: acc + tt, shared: false });
+        acc += tt;
+      });
+      var smax = Math.max(engine.smax[0], 1);
+      return {
+        ok: true, nodePath: r.np, edgeIds: r.edgeIds, points: pts,
+        timeMin: r.mins, happiness: h,
+        H1: (inst.ws1 * r.th) / (Math.max(r.mins, EPS) * smax),
+        H2: 0, H: (inst.ws1 * r.th) / (Math.max(r.mins, EPS) * smax),
+        S1: r.th, S2: 0, C: 0, segments: segs,
+        person2Path: [], points2: []
+      };
+    });
+    // 按时间去重 + Pareto 非支配
+    var byT = Object.create(null);
+    cand.forEach(function (r) {
+      var k = r.timeMin.toFixed(3);
+      if (!byT[k] || r.happiness > byT[k].happiness) byT[k] = r;
+    });
+    var list = Object.keys(byT).map(function (k) { return byT[k]; })
+      .sort(function (a, b) { return a.timeMin - b.timeMin; });
+    var front = [];
+    list.forEach(function (r) {
+      var dom = false;
+      for (var i = 0; i < front.length; i++) {
+        var q = front[i];
+        if (q.timeMin <= r.timeMin + EPS && q.happiness >= r.happiness - EPS &&
+            (q.timeMin < r.timeMin - EPS || q.happiness > r.happiness + EPS)) { dom = true; break; }
+      }
+      if (!dom) front.push(r);
+    });
+    return front;
+  }
+
   /* ---------------------------------------------------------------------
    * 对外：单人 / 双人统一入口
    * ------------------------------------------------------------------- */
@@ -475,7 +671,15 @@
 
     try {
       var engine = new Engine(graph, inst);
-      var front = engine.frontier();
+      var front;
+      if (!opts.duo) {
+        // 单人：枚举简单路径（节点不重复），彻底杜绝绕圈刷分。
+        // 校园图 63 节点 / 80 边，枚举 1ms 级，且天然产出多条 Pareto 方案。
+        front = enumerateSimplePaths(engine, inst, graph, budget);
+        if (!front.length) front = engine.frontier();
+      } else {
+        front = engine.frontier();
+      }
       if (!front.length) {
         return { ok: false, front: [], best: null, mode: 'pareto', reason: '预算内无可行路线' };
       }

@@ -425,7 +425,8 @@
       return {
         id: 'h' + i,
         name: TAG[r.tag] || ('Pareto 方案 ' + (i + 1)),
-        personA: { timeMin: num(r.time1, r.timeMin), happiness: r.happiness },
+        // 卡片主时间 = 两人全部到达的会合时间（Pareto 目标），个人时间放详情里
+        personA: { timeMin: num(r.timeMin, r.time1), happiness: r.happiness },
         personB: { timeMin: num(r.time2, r.timeMin), happiness: r.happiness },
         metrics: { H: r.H, H1: r.H1, H2: r.H2, Cmin: r.C },
         _live: r
@@ -619,23 +620,27 @@
     var items = allRoutes();
     list.innerHTML = items.map(function (r, idx) {
       var a = r.personA || {}, b = r.personB || {};
-      var time = num(a.timeMin, 0), h = num(r._live && r._live.H, 0);
-      var shared = sharedLabel(r._live && r._live.segments);
+      var live = r._live || {};
+      var time = num(a.timeMin, 0), h = num(live.H, 0);
+      var shared = sharedLabel(live.segments);
+      var p1 = detailPath(live.nodePath), p2 = detailPath(live.person2Path);
       return '<article class="route-card' + (r.id === state.selectedId ? ' is-selected' : '') +
         '" data-route-id="' + esc(r.id) + '">' +
         '<header class="route-card__head"><span class="route-card__dot route-card__dot--c' +
         ((idx % 3) + 1) + '"></span><h3>' + esc(r.name || r.id) + '</h3></header>' +
-        '<div class="route-card__nums"><div><strong>' + time.toFixed(1) + '</strong><span>min</span></div>' +
+        '<div class="route-card__nums"><div><strong>' + time.toFixed(2) + '</strong><span>min</span></div>' +
         '<div><strong>' + h.toFixed(3) + '</strong><span>总 H</span></div></div>' +
         '<div class="route-card__bar"><i style="width:' + Math.min(100, Math.round(time / t * 100)) + '%"></i></div>' +
         '<div class="route-card__bar route-card__bar--h"><i style="width:' + Math.min(100, Math.round(h / 2 * 100)) + '%"></i></div>' +
-        '<span class="route-card__who">H1 ' + num(r._live && r._live.H1, 0).toFixed(3) +
-        ' · H2 ' + num(r._live && r._live.H2, 0).toFixed(3) +
-        ' · 共处 ' + num(r._live && r._live.C, 0).toFixed(1) + ' min</span>' +
+        '<span class="route-card__who">H1 ' + num(live.H1, 0).toFixed(3) +
+        ' · H2 ' + num(live.H2, 0).toFixed(3) +
+        ' · 共处 ' + num(live.C, 0).toFixed(1) + ' min</span>' +
         '<details class="route-card__ai"><summary>More Details</summary>' +
         '<div class="route-card__detail">' +
-        '<div class="route-card__detail-row"><b>人1</b><span>' + esc(detailPath(r._live && r._live.nodePath)) + '</span></div>' +
-        '<div class="route-card__detail-row"><b>人2</b><span>' + esc(detailPath(r._live && r._live.person2Path)) + '</span></div>' +
+        '<div class="route-card__detail-row"><b>人1</b><span>' +
+          num(live.time1, time).toFixed(2) + ' min · ' + esc(p1) + '</span></div>' +
+        '<div class="route-card__detail-row"><b>人2</b><span>' +
+          num(live.time2, time).toFixed(2) + ' min · ' + esc(p2) + '</span></div>' +
         (shared ? '<div class="route-card__detail-row"><b>共走</b><span>' +
           esc(shared) + '</span></div>' : '') +
         '</div></details></article>';

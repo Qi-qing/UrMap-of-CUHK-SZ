@@ -820,7 +820,8 @@
           points: toPoints(da), points2: toPoints(db),
           segments: toSegs(da, setB, 0).concat(toSegs(db, setA, 0)),
           timeMin: Math.max(t1, t2), time1: t1, time2: t2,
-          happiness: (a.hap + b.hap) / 2,
+          // Pareto 目标与界面展示口径统一为 H，不能再用单人均值 happiness
+          happiness: H1 + H2,
           S1: a.th, S2: b.th, C: C,
           H1: H1, H2: H2, H: H1 + H2
         });
@@ -835,19 +836,30 @@
       if (!byKey[k]) { byKey[k] = r; keys.push(k); }
     });
     var list = keys.map(function (k) { return byKey[k]; })
-      .sort(function (a, b) { return a.timeMin - b.timeMin; });
+      // 同时间时 H 高的排前面，否则后出现的低 H 解不会被前向剪枝剔除
+      .sort(function (a, b) { return (a.timeMin - b.timeMin) || (b.H - a.H); });
     var front = [];
     list.forEach(function (r) {
       var dom = false;
       for (var i = 0; i < front.length; i++) {
         var q = front[i];
-        if (q.timeMin <= r.timeMin + EPS && q.happiness >= r.happiness - EPS &&
-            (q.timeMin < r.timeMin - EPS || q.happiness > r.happiness + EPS)) {
+        if (q.timeMin <= r.timeMin + EPS && q.H >= r.H - EPS &&
+            (q.timeMin < r.timeMin - EPS || q.H > r.H + EPS)) {
           dom = true; break;
         }
       }
       if (!dom) front.push(r);
     });
+    /* 界面只显示 2 位小数：同一显示时间只保留 H 最高的那条，
+       否则 25.4752 / 25.4821 会被看成「时间一样、H 不一样」的两张卡。 */
+    var shown = Object.create(null);
+    front.forEach(function (r) {
+      var k = r.timeMin.toFixed(2);
+      if (!shown[k] || r.H > shown[k].H) shown[k] = r;
+    });
+    front = Object.keys(shown).map(function (k) { return shown[k]; })
+      .sort(function (a, b) { return a.timeMin - b.timeMin; });
+
     front.forEach(function (r) { r.ok = true; });
     return applyTags(front);
   }

@@ -1,10 +1,11 @@
 /* =========================================================================
- * i18n.js —— 界面语言「中 / EN」切换（v2.0）
+ * i18n.js —— 界面语言「中 / EN」切换（v2.1）
  * -------------------------------------------------------------------------
  * 与 v1（并排小字）的区别：不再两种语言同时显示。
  *   · 中文模式：界面只显示中文
  *   · 英文模式：界面只显示英文
- * 右上角 #btn-lang 切换，选择写入 localStorage，刷新后保持。
+ * 右上角 #btn-lang 是圆形按钮，显示「点它会切到的语言」：
+ *   中文模式 → EN，英文模式 → 中。选择写入 localStorage，刷新后保持。
  *
  * 做法：不改动任何业务模块的字符串，DOM 层统一处理——
  *   1. 每个文本节点 / 每个可译属性缓存 {zh, en} 两份值，以及原文 _biRaw；
@@ -509,8 +510,19 @@
   function syncButton() {
     var btn = doc.getElementById('btn-lang');
     if (!btn) return;
+    /* 圆形按钮只显示「点它会切到的那一种语言」：中文模式 → EN，英文模式 → 中。
+       按钮带 data-i18n-keep，不参与翻译；applying 防止观察器把标签当业务文案重算。 */
+    var label = lang === 'en' ? '中' : 'EN';
+    var hint = lang === 'en'
+      ? '切换到中文 Switch to Chinese'
+      : '切换到英文 Switch to English';
+    applying = true;
+    if (btn.textContent !== label) btn.textContent = label;
     btn.setAttribute('data-lang', lang);
     btn.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
+    btn.setAttribute('title', hint);
+    btn.setAttribute('aria-label', hint);
+    applying = false;
   }
 
   function applyAll() {
@@ -609,7 +621,7 @@
   }
 
   global.NavI18n = {
-    version: '2.0',
+    version: '2.1',
     lang: function () { return lang; },
     setLang: setLang,
     toggle: toggle,

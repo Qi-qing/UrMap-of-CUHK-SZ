@@ -482,6 +482,15 @@ html[data-theme="dark"] .map-underlay {
   pointer-events: auto;
 }
 
+/* 路线结果窗（win-routes）打开时收起底部搜索栏：沿用菜单入场同一套
+   opacity / translate / scale 过渡，关窗后由 app.js 摘掉 is-collapsed 自动恢复。 */
+.menu.is-visible .searchbar.is-collapsed {
+  opacity: 0;
+  translate: 0 14px;
+  scale: 0.96;
+  pointer-events: none;
+}
+
 /* --- 圆形控件（个性化 / 双人 / 日月 / + / −） --- */
 .ctrl-btn {
   width: var(--ctrl-size);

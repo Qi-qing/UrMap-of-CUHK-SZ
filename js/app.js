@@ -745,8 +745,20 @@
     }
   }
 
+  /** 路线结果窗打开时收起底部搜索栏，关闭后恢复（含键盘可达性）。 */
+  function syncSearchbarForRoutes(isOpen) {
+    var bar = $('searchbar');
+    if (!bar) return;
+    bar.classList.toggle('is-collapsed', !!isOpen);
+    bar.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
+    bar.setAttribute('tabindex', isOpen ? '-1' : '0');
+  }
+
   /** 小窗开合联动：菜单常显，这里只同步搜索/临近窗口内容。 */
   function onWindowsChange(anyOpen, changedId, isOpen) {
+    // 点「规划 Route」出结果（或点 Routes 入口展开对比）→ 收起底部搜索栏
+    if (changedId === 'win-routes') syncSearchbarForRoutes(isOpen);
+
     if (changedId === 'win-search') {
       if (isOpen) {
         // 渲染当前关键词的结果（首次打开即全部地点），地图同步画命中点

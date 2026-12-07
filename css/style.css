@@ -24,6 +24,7 @@
 :root {
   /* ---- 颜色（浅色） ---- */
   --bg: #F5F4EF;                       /* 页面留白 / 多余区域 */
+  --map-paper: #ECEBE4;                /* 底图纸色：缩放时未绘制瓦片的兜底色 */
   --panel: rgba(255, 255, 255, 0.92);  /* 小窗：白 92% 不透明（毛玻璃底） */
   --panel-solid: #FFFFFF;              /* 不透明表面（按钮等） */
   --text: #1F2937;
@@ -92,6 +93,9 @@
  * ---------------------------------------------------------------------- */
 html[data-theme="dark"] {
   --bg: #0F141A;
+  /* 底图在深色主题下走 brightness(.85)，纸色同比压暗后约等于 #C9C8C2。
+     这里不用 var(--bg)：缩放瞬间未栅格化的瓦片若露深色会看成黑块。 */
+  --map-paper: #C9C8C2;
   --panel: rgba(24, 29, 38, 0.92);
   --panel-solid: #1D242E;
   --text: #E8EAED;
@@ -208,7 +212,7 @@ h2 { margin: 0; }
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   transform: translateZ(0);
-  background: var(--bg);
+  background: var(--map-paper);
 }
 
 .map-image {
@@ -230,6 +234,20 @@ h2 { margin: 0; }
 html[data-theme="dark"] .map-image {
   filter: brightness(0.85);
 }
+
+/* 缩放期间叠加的低清底图：2560×1549，落在 GPU 单次栅格化上限内。
+   它盖在高清图上，避免 7027×4251 大图逐帧重栅格化露出黑块；
+   缩放静止 180ms 后由 NavMap 移除 .is-zooming，高清图重新透出。 */
+.map-image--low {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+/* 高清图在缩放期间不参与绘制（解码缓存仍在，恢复时无需重新解码） */
+.map-stage.is-zooming .map-image--full { visibility: hidden; }
+.map-stage.is-zooming .map-image--low { opacity: 1; }
 
 /* 路线层 / 标点层同样禁选区：快速拖拽时 SVG 与文字标签也可能被浏览器选中 */
 .route-layer,

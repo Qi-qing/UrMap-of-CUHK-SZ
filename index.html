@@ -19,8 +19,11 @@
 
     <!-- map-stage 是唯一被 transform 的容器，尺寸 = 底图原始像素尺寸 -->
     <div id="map-stage" class="map-stage">
-      <!-- 底图：深色主题下由 CSS 加 filter:brightness(.85) 减轻刺眼 -->
-      <img id="map-image" class="map-image" src="assets/map.jpg" alt="校园底图 Campus base map" draggable="false">
+      <!-- 底图：深色主题下由 CSS 加 filter:brightness(.85) 减轻刺眼。
+           map-image--low 是 2560px 低清版，仅在缩放动画期间显示：
+           7027×4251 大图超出 GPU 纹理/瓦片上限，缩放时逐帧重栅格化会露出未绘制黑块。 -->
+      <img id="map-image" class="map-image map-image--full" src="assets/map.jpg" alt="校园底图 Campus base map" draggable="false">
+      <img id="map-image-low" class="map-image map-image--low" src="assets/map-low.jpg" alt="" aria-hidden="true" draggable="false">
 
       <!-- 路线叠加层（SVG，坐标系 = 图片原始像素；默认空，等算法端数据） -->
       <svg id="route-layer" class="route-layer" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>

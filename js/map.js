@@ -26,6 +26,7 @@
     zoomMin: 1,          // 最小缩放 = 刚好铺满视口（cover），再小就会出现留白
     zoomMax: 4,          // 最大缩放（相对铺满比例）
     easeMs: 200,         // 滚轮/按钮缩放缓动时长
+    sharpenDelay: 180,   // 缩放停止后切回高清底图的等待时间（ms）
     clickSlop: 5,        // 位移 < 5px 判定为单击（与拖拽区分）
     wheelSpeed: 0.0015,  // 滚轮灵敏度
     wheelStepMax: 1.28,  // 单次滚轮最大倍率，避免触控板一下跳太远
@@ -36,7 +37,7 @@
   var cfg = {};
 
   /* ---------------- DOM ---------------- */
-  var el = { viewport: null, stage: null, img: null };
+  var el = { viewport: null, stage: null, img: null, imgLow: null };
 
   /* ---------------- 状态 ---------------- */
   var imgW = 0;              // 图片原始宽（图片像素）
@@ -45,6 +46,7 @@
   var cur = { zoom: 1, tx: 0, ty: 0 };  // 当前实际渲染值
   var dst = { zoom: 1, tx: 0, ty: 0 };  // 缓动目标值
   var rafId = 0;
+  var sharpTimer = 0;      // 缩放静止后恢复高清底图的防抖计时器
   var easeFrom = null;
   var easeStart = 0;
   var lastEmittedScale = -1;
@@ -70,6 +72,22 @@
   }
 
   /* ---------------- 渲染 ---------------- */
+  /**
+   * 缩放期间切到低清底图。
+   * 7027×4251 的底图超过 GPU 常见纹理/瓦片上限，缩放时浏览器要按新比例
+   * 逐帧重栅格化，来不及绘制的瓦片会露出 stage 底色（深色主题下即黑块）。
+   * 低清版 2560×1549 可被单次栅格化，缩放结束静止后再换回高清。
+   */
+  function useLowRes() {
+    if (!el.imgLow || !el.imgLow.complete || el.imgLow.naturalWidth === 0) return;
+    el.stage.classList.add('is-zooming');
+    if (sharpTimer) global.clearTimeout(sharpTimer);
+    sharpTimer = global.setTimeout(function () {
+      sharpTimer = 0;
+      el.stage.classList.remove('is-zooming');
+    }, cfg.sharpenDelay);
+  }
+
   function applyTransform() {
     var s = scaleOf(cur.zoom);
     el.stage.style.transform =
@@ -78,6 +96,7 @@
     // 缩放比例变化时才通知外部（POI 反向缩放用），避免拖拽时每帧重排
     if (Math.abs(s - lastEmittedScale) > 1e-6) {
       lastEmittedScale = s;
+      useLowRes();
       if (typeof hooks.onTransform === 'function') hooks.onTransform(s, cur.zoom);
     }
   }
@@ -461,9 +480,14 @@
     el.viewport = document.getElementById('viewport');
     el.stage = document.getElementById('map-stage');
     el.img = document.getElementById('map-image');
+    el.imgLow = document.getElementById('map-image-low');
 
     if (!el.viewport || !el.stage || !el.img) {
       return Promise.reject(new Error('[map] 缺少必需的 DOM 节点'));
+    }
+    // 提前解码低清底图，确保第一次缩放切换时不会出现空白帧
+    if (el.imgLow && el.imgLow.decode) {
+      el.imgLow.decode().catch(function () { /* 解码失败时按无低清处理 */ });
     }
 
     return waitImage().then(function (size) {

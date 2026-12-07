@@ -288,6 +288,8 @@
      "音乐学院站" 切成半英半中的 "School of Music站"。没译名的保留原名。 */
   function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function poiReplace(s) {
+    // 「经 N 个中继点」是隐藏中继点导致同文字路线时的区分标注，同样需要英译
+    s = s.replace(/（经\s*(\d+)\s*个中继点）/g, '(via $1 relay nodes)');
     var pm = poiNames();
     if (!pm) return s;
     var names = Object.keys(pm).sort(function (a, b) { return b.length - a.length; });

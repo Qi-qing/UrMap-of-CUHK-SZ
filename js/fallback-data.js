@@ -140,7 +140,7 @@
         {
           "id": "p16",
           "name": "大学体育馆",
-          "nameEn": "University Sorts Hall",
+          "nameEn": "University Sports Hall",
           "type": "sport",
           "x": 1758,
           "y": 2898,
@@ -410,7 +410,7 @@
         {
           "id": "p46",
           "name": "音乐学院站",
-          "nameEn": "",
+          "nameEn": "School of Music Station",
           "type": "study",
           "x": 1554,
           "y": 2030,
@@ -419,7 +419,7 @@
         {
           "id": "p47",
           "name": "科研楼体育馆站",
-          "nameEn": "",
+          "nameEn": "Research Complex Sports Hall Station",
           "type": "study",
           "x": 1886,
           "y": 2732,
@@ -482,7 +482,7 @@
         {
           "id": "p54",
           "name": "道远楼东",
-          "nameEn": "",
+          "nameEn": "Dao Yuan Building East",
           "type": "study",
           "x": 2556,
           "y": 3211,
@@ -491,7 +491,7 @@
         {
           "id": "p55",
           "name": "逸夫书院站",
-          "nameEn": "",
+          "nameEn": "Shaw College Station",
           "type": "study",
           "x": 3264,
           "y": 2609,
@@ -572,7 +572,7 @@
         {
           "id": "p64",
           "name": "凌道扬纪念园",
-          "nameEn": "",
+          "nameEn": "Ling Dao Yang Memorial Garden",
           "type": "study",
           "x": 4353,
           "y": 2664,

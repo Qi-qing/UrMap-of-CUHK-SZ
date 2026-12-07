@@ -17,13 +17,15 @@
   <!-- ---------- 地图视口：承载底图、缩放平移、标点层、路线层 ---------- -->
   <div id="viewport" class="viewport" aria-label="校园地图 Campus map">
 
-    <!-- map-stage 是唯一被 transform 的容器，尺寸 = 底图原始像素尺寸 -->
+    <!-- 低清兜底图：常驻在 stage 下方，保持 2560px 原始布局尺寸。
+         7027×4251 大底图缩放时若 GPU 瓦片未及时绘制，露出的是这里同位置、
+         同比例的地图画面（短暂模糊），而不是纯色色块。 -->
+    <img id="map-underlay" class="map-underlay" src="assets/map-low.jpg" alt="" aria-hidden="true" draggable="false">
+
+    <!-- map-stage 承载大底图与叠加层，尺寸 = 底图原始像素尺寸 -->
     <div id="map-stage" class="map-stage">
-      <!-- 底图：深色主题下由 CSS 加 filter:brightness(.85) 减轻刺眼。
-           map-image--low 是 2560px 低清版，仅在缩放动画期间显示：
-           7027×4251 大图超出 GPU 纹理/瓦片上限，缩放时逐帧重栅格化会露出未绘制黑块。 -->
-      <img id="map-image" class="map-image map-image--full" src="assets/map.jpg" alt="校园底图 Campus base map" draggable="false">
-      <img id="map-image-low" class="map-image map-image--low" src="assets/map-low.jpg" alt="" aria-hidden="true" draggable="false">
+      <!-- 底图：深色主题下由 CSS 加 filter:brightness(.85) 减轻刺眼 -->
+      <img id="map-image" class="map-image" src="assets/map.jpg" alt="校园底图 Campus base map" draggable="false">
 
       <!-- 路线叠加层（SVG，坐标系 = 图片原始像素；默认空，等算法端数据） -->
       <svg id="route-layer" class="route-layer" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
@@ -40,13 +42,11 @@
   <!-- 常显菜单：语言／个性化／主题、搜索框、缩放 -->
   <div id="menu" class="menu" aria-hidden="true">
 
-    <!-- 右上角：中 / EN 语言切换（按钮自身不参与翻译，永远显示两种语言选项） -->
-    <button id="btn-lang" class="lang-btn menu__item" type="button" data-i18n-keep
-            title="中 / EN" aria-label="中 / EN" aria-pressed="false">
-      <span class="lang-btn__opt lang-btn__opt--zh">中</span>
-      <span class="lang-btn__sep">/</span>
-      <span class="lang-btn__opt lang-btn__opt--en">EN</span>
-    </button>
+    <!-- 右上角：圆形语言切换钮。按钮自身不参与翻译（data-i18n-keep），
+         只显示「点它会切到的那一种语言」：中文模式 → EN，英文模式 → 中 -->
+    <button id="btn-lang" class="ctrl-btn lang-btn menu__item" type="button" data-i18n-keep
+            title="切换到英文 Switch to English" aria-label="切换到英文 Switch to English"
+            aria-pressed="false">EN</button>
 
     <!-- 个性化 -->
     <button id="btn-personalize" class="ctrl-btn menu__item" type="button"

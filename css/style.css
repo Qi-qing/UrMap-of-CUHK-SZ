@@ -24,7 +24,6 @@
 :root {
   /* ---- 颜色（浅色） ---- */
   --bg: #F5F4EF;                       /* 页面留白 / 多余区域 */
-  --map-paper: #ECEBE4;                /* 底图纸色：缩放时未绘制瓦片的兜底色 */
   --panel: rgba(255, 255, 255, 0.92);  /* 小窗：白 92% 不透明（毛玻璃底） */
   --panel-solid: #FFFFFF;              /* 不透明表面（按钮等） */
   --text: #1F2937;
@@ -93,9 +92,6 @@
  * ---------------------------------------------------------------------- */
 html[data-theme="dark"] {
   --bg: #0F141A;
-  /* 底图在深色主题下走 brightness(.85)，纸色同比压暗后约等于 #C9C8C2。
-     这里不用 var(--bg)：缩放瞬间未栅格化的瓦片若露深色会看成黑块。 */
-  --map-paper: #C9C8C2;
   --panel: rgba(24, 29, 38, 0.92);
   --panel-solid: #1D242E;
   --text: #E8EAED;
@@ -212,7 +208,9 @@ h2 { margin: 0; }
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   transform: translateZ(0);
-  background: var(--map-paper);
+  /* 关键：stage 必须透明。若给 7027×4251 的大层设不透明底色，缩放时
+     GPU 瓦片没画完的区域就会露出纯色块（深色主题下就是"黑块"）。 */
+  background: transparent;
 }
 
 .map-image {
@@ -223,7 +221,8 @@ h2 { margin: 0; }
   -webkit-user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
-  background: #ECEBE4;
+  /* 同样不能设不透明 background：图片瓦片延迟时会露成色块 */
+  background: transparent;
   /* 同样固定在合成层内，缩放时不重复触发大图重采样 */
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
@@ -235,19 +234,24 @@ html[data-theme="dark"] .map-image {
   filter: brightness(0.85);
 }
 
-/* 缩放期间叠加的低清底图：2560×1549，落在 GPU 单次栅格化上限内。
-   它盖在高清图上，避免 7027×4251 大图逐帧重栅格化露出黑块；
-   缩放静止 180ms 后由 NavMap 移除 .is-zooming，高清图重新透出。 */
-.map-image--low {
+/* 常驻低清兜底图：2560×1549，位于 stage 之下、与 stage 共用同一套
+   translate/scale。大图瓦片未就绪时透出的是同位置的地图画面（短暂模糊），
+   而不是黑块或纸色块。布局尺寸保持原始 2560px，不拉伸到 7027px。 */
+.map-underlay {
   position: absolute;
   top: 0;
   left: 0;
-  opacity: 0;
+  transform-origin: 0 0;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
-/* 高清图在缩放期间不参与绘制（解码缓存仍在，恢复时无需重新解码） */
-.map-stage.is-zooming .map-image--full { visibility: hidden; }
-.map-stage.is-zooming .map-image--low { opacity: 1; }
+html[data-theme="dark"] .map-underlay {
+  filter: brightness(0.85);
+}
 
 /* 路线层 / 标点层同样禁选区：快速拖拽时 SVG 与文字标签也可能被浏览器选中 */
 .route-layer,
@@ -519,7 +523,7 @@ html[data-theme="dark"] .map-image {
 html[data-theme="dark"] #btn-theme .icon-sun { display: block; }
 html[data-theme="dark"] #btn-theme .icon-moon { display: none; }
 
-/* --- 右上角：中/EN 切换 · 个性化 · 主题 --- */
+/* --- 右上角：圆形语言切换 · 个性化 · 主题 --- */
 #btn-lang {
   position: absolute;
   top: var(--gap);
@@ -538,37 +542,21 @@ html[data-theme="dark"] #btn-theme .icon-moon { display: none; }
   right: var(--gap);
 }
 
-/* 胶囊形语言切换钮：两个选项常显，当前语言高亮 */
+/* 圆形语言切换钮：尺寸/底色/hover 全部继承 .ctrl-btn，
+   只补字体；按钮文字 = 点它会切到的语言（中文模式 EN，英文模式 中） */
 .lang-btn {
-  height: var(--ctrl-size);
-  min-width: 4.5rem;
-  padding: 0 0.85rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  border-radius: 999px;
-  background: var(--panel-solid);
-  color: var(--text);
-  box-shadow: var(--shadow-btn);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  transition: transform var(--ms-micro) var(--ease-micro),
-              box-shadow var(--ms-micro) var(--ease-micro),
-              background-color var(--ms-theme) var(--ease-micro);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  line-height: 1;
+  user-select: none;
+  -webkit-user-select: none;
 }
-
-.lang-btn:hover { box-shadow: var(--shadow-btn-hover); transform: translateY(-1px); }
-.lang-btn:active { transform: scale(0.96); }
-.lang-btn:focus-visible {
-  outline: 0.125rem solid var(--primary);
-  outline-offset: 0.125rem;
+/* 单个汉字在小圆里显得偏小，略放大 */
+html[data-lang="en"] .lang-btn {
+  font-size: 0.9375rem;
+  letter-spacing: 0;
 }
-.lang-btn__opt { opacity: 0.42; transition: opacity 160ms, color 160ms; }
-.lang-btn__sep { opacity: 0.28; font-weight: 400; }
-html[data-lang="zh"] .lang-btn__opt--zh,
-html[data-lang="en"] .lang-btn__opt--en { opacity: 1; color: var(--primary); }
 
 /* --- 底部搜索框：居中胶囊，约占视口宽 75%，两侧留空 --- */
 .searchbar {

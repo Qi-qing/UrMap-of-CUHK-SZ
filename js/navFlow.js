@@ -427,9 +427,6 @@
         name: TAG[r.tag] || ('Pareto 方案 ' + (i + 1)),
         personA: { timeMin: num(r.time1, r.timeMin), happiness: r.happiness },
         personB: { timeMin: num(r.time2, r.timeMin), happiness: r.happiness },
-        explanation: '总幸福度 H=' + r.H.toFixed(3) + ' · 人1 H1=' + r.H1.toFixed(3) +
-          ' · 人2 H2=' + r.H2.toFixed(3) + ' · 共处 ' + r.C.toFixed(1) + ' min' +
-          ' · 人1 ' + num(r.time1, r.timeMin).toFixed(1) + ' min / 人2 ' + num(r.time2, r.timeMin).toFixed(1) + ' min',
         metrics: { H: r.H, H1: r.H1, H2: r.H2, Cmin: r.C },
         _live: r
       };
@@ -533,6 +530,32 @@
     return nodePath.filter(function (id) { return hiddenName(names[id] || id); }).length;
   }
 
+  /** 双人卡「More Details」里的单人路线：隐藏中继点不显示，重复时标注数量 */
+  function detailPath(nodePath) {
+    if (!Array.isArray(nodePath) || !nodePath.length) return '—';
+    var label = pathLabel(nodePath);
+    var n = hiddenNodeCount(nodePath);
+    return label + (n ? '（经 ' + n + ' 个中继点）' : '');
+  }
+
+  /** 两人实际共走的边，按节点名列出（双向只保留一条） */
+  function sharedLabel(segments) {
+    if (!state.graphData || !Array.isArray(segments)) return '';
+    var names = {};
+    (state.graphData.nodes || []).forEach(function (n) { names[n.id] = n.name; });
+    var seen = {}, out = [];
+    segments.forEach(function (s) {
+      if (!s || !s.shared || s.kind !== 'move') return;
+      var a = names[s.from] || s.from, b = names[s.to] || s.to;
+      if (hiddenName(a) || hiddenName(b)) return;   // 隐藏中继点不进详情
+      var k = a + '|' + b;
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(a + ' → ' + b);
+    });
+    return out.join(' · ');
+  }
+
   function renderSoloPanel(sum) {
     var box = $('solo-results'), duo = $('duo-results');
     if (!box) return;
@@ -597,6 +620,7 @@
     list.innerHTML = items.map(function (r, idx) {
       var a = r.personA || {}, b = r.personB || {};
       var time = num(a.timeMin, 0), h = num(r._live && r._live.H, 0);
+      var shared = sharedLabel(r._live && r._live.segments);
       return '<article class="route-card' + (r.id === state.selectedId ? ' is-selected' : '') +
         '" data-route-id="' + esc(r.id) + '">' +
         '<header class="route-card__head"><span class="route-card__dot route-card__dot--c' +
@@ -608,8 +632,13 @@
         '<span class="route-card__who">H1 ' + num(r._live && r._live.H1, 0).toFixed(3) +
         ' · H2 ' + num(r._live && r._live.H2, 0).toFixed(3) +
         ' · 共处 ' + num(r._live && r._live.C, 0).toFixed(1) + ' min</span>' +
-        '<details class="route-card__ai"><summary>AI 解释</summary><blockquote>' +
-        esc(r.explanation || '') + '</blockquote></details></article>';
+        '<details class="route-card__ai"><summary>More Details</summary>' +
+        '<div class="route-card__detail">' +
+        '<div class="route-card__detail-row"><b>人1</b><span>' + esc(detailPath(r._live && r._live.nodePath)) + '</span></div>' +
+        '<div class="route-card__detail-row"><b>人2</b><span>' + esc(detailPath(r._live && r._live.person2Path)) + '</span></div>' +
+        (shared ? '<div class="route-card__detail-row"><b>共走</b><span>' +
+          esc(shared) + '</span></div>' : '') +
+        '</div></details></article>';
     }).join('');
   }
 

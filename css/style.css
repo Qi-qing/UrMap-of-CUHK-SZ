@@ -2437,12 +2437,20 @@ html[data-theme="dark"] .nav-field__dot--dest2 { background: #F9A8D4; }
 .route-card__who { display: block; font-size: 11px; color: var(--text-faint); margin-top: 6px; }
 .route-card__ai { margin-top: 8px; font-size: 11px; color: var(--text-sub); }
 .route-card__ai summary { cursor: pointer; color: var(--primary); }
-.route-card__ai blockquote {
-  margin: 6px 0 0;
-  padding-left: 9px;
-  border-left: 2px solid var(--nav-shared);
-  line-height: 1.6;
+.route-card__detail {
+  margin-top: 6px;
+  display: grid;
+  gap: 4px;
 }
+.route-card__detail-row {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 6px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.route-card__detail-row b { color: var(--text-sub); font-weight: 600; }
+.route-card__detail-row span { color: var(--text-sub); }
 .routes-foot { margin-top: 0.75rem; font-size: 11px; color: var(--text-faint); }
 
 @media (prefers-reduced-motion: reduce) {

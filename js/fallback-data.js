@@ -265,7 +265,7 @@
         },
         {
           "id": "p30",
-          "name": "张凌斌楼",
+          "name": "张灵斌楼",
           "nameEn": "Zhang Ling Bin Building",
           "type": "study",
           "x": 3990,
@@ -1858,7 +1858,7 @@
         },
         {
           "id": "r50",
-          "name": "p59→张凌斌楼",
+          "name": "p59→张灵斌楼",
           "time": 0,
           "scenery": 10,
           "comfort": 10,

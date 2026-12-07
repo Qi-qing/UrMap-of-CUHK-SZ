@@ -26,6 +26,7 @@
     zoomMin: 1,          // 最小缩放 = 刚好铺满视口（cover），再小就会出现留白
     zoomMax: 4,          // 最大缩放（相对铺满比例）
     easeMs: 200,         // 滚轮/按钮缩放缓动时长
+    restoreRouteDelay: 140, // 缩放静止后恢复路线层的等待（ms）
     clickSlop: 5,        // 位移 < 5px 判定为单击（与拖拽区分）
     wheelSpeed: 0.0015,  // 滚轮灵敏度
     wheelStepMax: 1.28,  // 单次滚轮最大倍率，避免触控板一下跳太远
@@ -46,6 +47,7 @@
   var dst = { zoom: 1, tx: 0, ty: 0 };  // 缓动目标值
   var rafId = 0;
   var underlayRatio = 1;   // 高清图尺寸 / 低清兜底图尺寸（约 7027/2560）
+  var scalingTimer = 0;    // 缩放静止后恢复路线层的防抖计时器
   var easeFrom = null;
   var easeStart = 0;
   var lastEmittedScale = -1;
@@ -84,6 +86,15 @@
     // 缩放比例变化时才通知外部（POI 反向缩放用），避免拖拽时每帧重排
     if (Math.abs(s - lastEmittedScale) > 1e-6) {
       lastEmittedScale = s;
+      // 路线层是 7027×4251 的 SVG，缩放时每帧改 stroke-width 会触发
+      // 超大矢量层重栅格化、露出黑色瓦片。缩放期间整体隐藏路线层，
+      // 静止后恢复（位置由 transform 保证，恢复时立即对齐）。
+      if (el.stage) el.stage.classList.add('is-scaling');
+      if (scalingTimer) global.clearTimeout(scalingTimer);
+      scalingTimer = global.setTimeout(function () {
+        scalingTimer = 0;
+        if (el.stage) el.stage.classList.remove('is-scaling');
+      }, cfg.restoreRouteDelay);
       if (typeof hooks.onTransform === 'function') hooks.onTransform(s, cur.zoom);
     }
   }

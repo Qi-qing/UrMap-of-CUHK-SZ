@@ -234,6 +234,11 @@ html[data-theme="dark"] .map-image {
   filter: brightness(0.85);
 }
 
+/* 缩放期间隐藏路线 SVG：它是 7027×4251 的矢量层，随缩放每帧改
+   stroke-width 会触发超大层重栅格化，未绘制瓦片露出黑块。
+   缩放只在短暂缓动期间隐藏，静止后由 map.js 移除 .is-scaling 立即恢复。 */
+.map-stage.is-scaling .route-layer { visibility: hidden; }
+
 /* 常驻低清兜底图：2560×1549，位于 stage 之下、与 stage 共用同一套
    translate/scale。大图瓦片未就绪时透出的是同位置的地图画面（短暂模糊），
    而不是黑块或纸色块。布局尺寸保持原始 2560px，不拉伸到 7027px。 */

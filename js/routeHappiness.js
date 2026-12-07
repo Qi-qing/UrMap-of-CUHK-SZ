@@ -674,23 +674,182 @@
       if (!dom) front.push(r);
     });
 
-    // 打标签：最快 / 最幸福 / 均衡（与双人 frontier 保持同一规则）
-    if (front.length) {
-      front.sort(function (a, b) { return a.timeMin - b.timeMin; });
-      front[0].tag = 'fastest';
-      var hi = 0;
-      front.forEach(function (r, i) { if (r.happiness > front[hi].happiness) hi = i; });
-      if (hi > 0) front[hi].tag = 'happiest';
-      var target = front[0].timeMin + (front[front.length - 1].timeMin - front[0].timeMin) * 0.5;
-      var mid = 0, md = Infinity;
-      front.forEach(function (r, i) {
-        var d = Math.abs(r.timeMin - target) - r.happiness * 0.01;
-        if (d < md) { md = d; mid = i; }
-      });
-      if (!front[mid].tag) front[mid].tag = 'balanced';
-      front.forEach(function (r) { if (!r.tag) r.tag = 'pareto'; });
-    }
+    return applyTags(front);
+  }
+
+  /** 给 Pareto 前沿打标签：最快 / 最幸福 / 均衡（单人与双人共用同一规则） */
+  function applyTags(front) {
+    if (!front || !front.length) return front;
+    front.sort(function (a, b) { return a.timeMin - b.timeMin; });
+    front[0].tag = 'fastest';
+    var hi = 0;
+    front.forEach(function (r, i) { if (r.happiness > front[hi].happiness) hi = i; });
+    if (hi > 0) front[hi].tag = 'happiest';
+    var target = front[0].timeMin + (front[front.length - 1].timeMin - front[0].timeMin) * 0.5;
+    var mid = 0, md = Infinity;
+    front.forEach(function (r, i) {
+      var d = Math.abs(r.timeMin - target) - r.happiness * 0.01;
+      if (d < md) { md = d; mid = i; }
+    });
+    if (!front[mid].tag) front[mid].tag = 'balanced';
+    front.forEach(function (r) { if (!r.tag) r.tag = 'pareto'; });
     return front;
+  }
+
+  /**
+   * 双人简单路径枚举 + Pareto 前沿。
+   *
+   * 旧 DP 在固定预算分母下会靠「永平书院 ↔ 厚含书院」这类来回走刷高风景分，
+   * person2 甚至走不到自己的终点，简单路径投影后只剩半截错误路线。
+   * 这里改为：两人各自枚举 o→d 的简单路径（节点不重复、预算内），两两组合，
+   * 按真实边重算 C / H1 / H2 / H，再取 (整体时间, 幸福度) 的 Pareto 非支配解。
+   * 这样 person2 一定走到真实终点，且路线几何与节点路径严格一致。
+   */
+  function enumerateDuoPaths(engine, inst, graph, budget) {
+    var eById = Object.create(null), adj = Object.create(null);
+    (graph.nodes || []).forEach(function (n) { adj[n.id] = []; });
+    (graph.edges || []).forEach(function (e) {
+      eById[e.id] = e;
+      if (adj[e.u] && adj[e.v]) { adj[e.u].push(e); adj[e.v].push(e); }
+    });
+
+    var MAX_NODES = Math.min((graph.nodes || []).length, 18);
+    var LIMIT = 1200;        // 每人枚举上限
+    var COMBO_LIMIT = 20000; // 组合上限（防止组合爆炸）
+
+    /** 单人简单路径枚举：返回 [{np, eids, mins, th, hap}] */
+    function enumOne(o, d, ws, wc, lim) {
+      var raw = [], den = Math.max(ws + wc, EPS);
+      (function dfs(u, seen, np, eids, mins, th) {
+        if (raw.length >= lim) return;
+        if (u === d) {
+          if (np.length >= 2) raw.push({
+            np: np.slice(), eids: eids.slice(), mins: mins, th: th,
+            hap: mins > EPS ? th / mins : 0
+          });
+          return;
+        }
+        if (np.length >= MAX_NODES) return;
+        var es = adj[u] || [];
+        for (var i = 0; i < es.length; i++) {
+          var e = es[i], v = (e.u === u) ? e.v : e.u;
+          if (seen[v]) continue;
+          var tt = num(e.time, 0);
+          if (mins + tt > lim + EPS) continue;
+          var s = (ws * num(e.scenery, 0) + wc * num(e.comfort, 0)) / den;
+          seen[v] = 1; np.push(v); eids.push(e.id);
+          dfs(v, seen, np, eids, mins + tt, th + tt * s);
+          np.pop(); eids.pop(); delete seen[v];
+        }
+      })(o, Object.create(null), [o], [], 0, 0);
+      return raw;
+    }
+
+    /** 时间-幸福 Pareto 剪枝，压缩后续组合规模 */
+    function paretoTrim(list) {
+      var arr = list.slice().sort(function (x, y) { return x.mins - y.mins; });
+      var out = [];
+      arr.forEach(function (r) {
+        var dom = false;
+        for (var i = 0; i < out.length; i++) {
+          var q = out[i];
+          if (q.mins <= r.mins + EPS && q.hap >= r.hap - EPS &&
+              (q.mins < r.mins - EPS || q.hap > r.hap + EPS)) { dom = true; break; }
+        }
+        if (!dom) out.push(r);
+      });
+      return out;
+    }
+
+    var p1s = paretoTrim(enumOne(inst.o1, inst.d1, inst.ws1, inst.wc1, inst.t1));
+    var ws2 = num(inst.ws2, 0), wc2 = num(inst.wc2, 0);
+    if (ws2 + wc2 <= EPS) { ws2 = inst.ws1; wc2 = inst.wc1; }
+    var p2s = paretoTrim(enumOne(inst.o2, inst.d2, ws2, wc2, inst.t2));
+    if (!p1s.length || !p2s.length) return [];
+
+    var smax1 = Math.max(engine.smax[0], 1), smax2 = Math.max(engine.smax[1], 1);
+    function dirKey(eid, u, v) { return eid + '|' + u + '|' + v; }
+    function toDirs(p) {
+      return p.eids.map(function (eid, k) {
+        return { id: eid, u: p.np[k], v: p.np[k + 1] };
+      });
+    }
+    function toPoints(dirs) {
+      var pts = [];
+      dirs.forEach(function (d) {
+        var arr = (eById[d.id] && eById[d.id].points) || [];
+        var rev = (eById[d.id].v === d.u && eById[d.id].u === d.v);
+        if (rev) arr = arr.slice().reverse();
+        for (var k = pts.length ? 1 : 0; k < arr.length; k++) {
+          pts.push({ x: arr[k][0], y: arr[k][1] });
+        }
+      });
+      return pts;
+    }
+    function toSegs(dirs, shared, t0) {
+      var acc = t0 || 0, out = [];
+      dirs.forEach(function (d) {
+        var tt = num(eById[d.id].time, 0);
+        out.push({ kind: 'move', edge: d.id, from: d.u, to: d.v,
+          t0: acc, t1: acc + tt,
+          shared: !!(shared && shared[dirKey(d.id, d.u, d.v)] !== undefined) });
+        acc += tt;
+      });
+      return out;
+    }
+
+    var combos = [];
+    for (var i = 0; i < p1s.length && combos.length < COMBO_LIMIT; i++) {
+      var a = p1s[i], da = toDirs(a), setA = Object.create(null);
+      da.forEach(function (d) { setA[dirKey(d.id, d.u, d.v)] = num(eById[d.id].time, 0); });
+      for (var j = 0; j < p2s.length && combos.length < COMBO_LIMIT; j++) {
+        var b = p2s[j], db = toDirs(b), setB = Object.create(null);
+        db.forEach(function (d) { setB[dirKey(d.id, d.u, d.v)] = num(eById[d.id].time, 0); });
+        var C = 0;
+        Object.keys(setB).forEach(function (k) {
+          if (setA[k] !== undefined) C += setB[k];
+        });
+        var t1 = a.mins, t2 = b.mins;
+        var H1 = (inst.ws1 * a.th) / (Math.max(t1, EPS) * smax1) +
+                 (inst.wc1 * C) / Math.max(t1, EPS);
+        var H2 = (ws2 * b.th) / (Math.max(t2, EPS) * smax2) +
+                 (wc2 * C) / Math.max(t2, EPS);
+        combos.push({
+          nodePath: a.np, person2Path: b.np,
+          edgeIds: a.eids, edgeIds2: b.eids,
+          points: toPoints(da), points2: toPoints(db),
+          segments: toSegs(da, setB, 0).concat(toSegs(db, setA, 0)),
+          timeMin: Math.max(t1, t2), time1: t1, time2: t2,
+          happiness: (a.hap + b.hap) / 2,
+          S1: a.th, S2: b.th, C: C,
+          H1: H1, H2: H2, H: H1 + H2
+        });
+      }
+    }
+    if (!combos.length) return [];
+
+    // 同一对路径只留一条；再按 (timeMin, happiness) 取 Pareto 非支配
+    var byKey = Object.create(null), keys = [];
+    combos.forEach(function (r) {
+      var k = r.nodePath.join('|') + '#' + r.person2Path.join('|');
+      if (!byKey[k]) { byKey[k] = r; keys.push(k); }
+    });
+    var list = keys.map(function (k) { return byKey[k]; })
+      .sort(function (a, b) { return a.timeMin - b.timeMin; });
+    var front = [];
+    list.forEach(function (r) {
+      var dom = false;
+      for (var i = 0; i < front.length; i++) {
+        var q = front[i];
+        if (q.timeMin <= r.timeMin + EPS && q.happiness >= r.happiness - EPS &&
+            (q.timeMin < r.timeMin - EPS || q.happiness > r.happiness + EPS)) {
+          dom = true; break;
+        }
+      }
+      if (!dom) front.push(r);
+    });
+    front.forEach(function (r) { r.ok = true; });
+    return applyTags(front);
   }
 
   /* ---------------------------------------------------------------------
@@ -708,7 +867,7 @@
     var inst = {
       o1: o, d1: d, t1: budget,
       ws1: ws, wc1: wc,
-      o2: opts.o2 || o, d2: opts.d2 || o, t2: opts.t2 || delta,
+      o2: opts.o2 || o, d2: opts.d2 || o, t2: num(opts.t2, budget),
       ws2: num(opts.ws2, 0), wc2: num(opts.wc2, 0),
       delta: delta
     };
@@ -732,7 +891,10 @@
         front = enumerateSimplePaths(engine, inst, graph, budget);
         if (!front.length) front = engine.frontier();
       } else {
-        front = engine.frontier();
+        // 双人：两人各自枚举真实简单路径再组合，person2 必定走到自己的终点。
+        // 旧 DP 在固定预算分母下会来回刷高风景边，person2 甚至到不了终点。
+        front = enumerateDuoPaths(engine, inst, graph, budget);
+        if (!front.length) front = engine.frontier();
       }
       if (!front.length) {
         return { ok: false, front: [], best: null, mode: 'pareto', reason: '预算内无可行路线' };

@@ -1,4 +1,4 @@
-/* 导航流程：高德式选点 → 队友 v1.4 精确 DP → Pareto 前沿 → 精修线渲染 */
+/* 导航流程：高德式选点 → Pareto 简单路径枚举 → Pareto 前沿 → 精修线渲染 */
 (function (global) {
   'use strict';
 
@@ -425,10 +425,11 @@
       return {
         id: 'h' + i,
         name: TAG[r.tag] || ('Pareto 方案 ' + (i + 1)),
-        personA: { timeMin: r.timeMin, happiness: r.happiness },
-        personB: { timeMin: r.timeMin, happiness: r.happiness },
+        personA: { timeMin: num(r.time1, r.timeMin), happiness: r.happiness },
+        personB: { timeMin: num(r.time2, r.timeMin), happiness: r.happiness },
         explanation: '总幸福度 H=' + r.H.toFixed(3) + ' · 人1 H1=' + r.H1.toFixed(3) +
-          ' · 人2 H2=' + r.H2.toFixed(3) + ' · 共处 ' + r.C.toFixed(1) + ' min',
+          ' · 人2 H2=' + r.H2.toFixed(3) + ' · 共处 ' + r.C.toFixed(1) + ' min' +
+          ' · 人1 ' + num(r.time1, r.timeMin).toFixed(1) + ' min / 人2 ' + num(r.time2, r.timeMin).toFixed(1) + ' min',
         metrics: { H: r.H, H1: r.H1, H2: r.H2, Cmin: r.C },
         _live: r
       };

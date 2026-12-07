@@ -331,6 +331,11 @@
 
   /* 「中文 English」并排 → 拆成单语两份；拆不了返回 null */
   function splitPair(s) {
+    /* 「教学楼A」这类以字母结尾的完整 POI 名不是双语并排，
+       不能拆成「教学楼 / A」——否则英文模式导航栏只剩字母。
+       有 nameEn 时交给 zhPair 用数据里的全名。 */
+    var pm = poiNames();
+    if (pm && Object.prototype.hasOwnProperty.call(pm, s) && pm[s]) return null;
     var last = -1;
     for (var i = s.length - 1; i >= 0; i--) {
       if (/[\u4e00-\u9fff]/.test(s.charAt(i))) { last = i; break; }

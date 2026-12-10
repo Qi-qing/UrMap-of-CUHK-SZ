@@ -1,0 +1,400 @@
+{
+  "pois": [
+    {
+      "id": "p1",
+      "name": "厚含书院",
+      "nameEn": "Minerva college",
+      "type": "dorm",
+      "x": 3833,
+      "y": 664,
+      "graphNode": ""
+    },
+    {
+      "id": "p2",
+      "name": "永平书院",
+      "nameEn": "duan Family College",
+      "type": "dorm",
+      "x": 3538,
+      "y": 521,
+      "graphNode": ""
+    },
+    {
+      "id": "p3",
+      "name": "北门",
+      "nameEn": "North Gate",
+      "type": "life",
+      "x": 3698,
+      "y": 957,
+      "graphNode": ""
+    },
+    {
+      "id": "p4",
+      "name": "思廷书院",
+      "nameEn": "Muse College",
+      "type": "dorm",
+      "x": 2981,
+      "y": 938,
+      "graphNode": ""
+    },
+    {
+      "id": "p5",
+      "name": "学勤书院",
+      "nameEn": "Dilligentia College",
+      "type": "dorm",
+      "x": 3281,
+      "y": 1040,
+      "graphNode": ""
+    },
+    {
+      "id": "p6",
+      "name": "服务中心",
+      "nameEn": "Amenity Centre",
+      "type": "other",
+      "x": 2815,
+      "y": 745,
+      "graphNode": ""
+    },
+    {
+      "id": "p7",
+      "name": "道扬书院",
+      "nameEn": "Ling College",
+      "type": "dorm",
+      "x": 2529,
+      "y": 1122,
+      "graphNode": ""
+    },
+    {
+      "id": "p8",
+      "name": "祥波书院",
+      "nameEn": "Harmonia College",
+      "type": "dorm",
+      "x": 2659,
+      "y": 1499,
+      "graphNode": ""
+    },
+    {
+      "id": "p9",
+      "name": "第八书院",
+      "nameEn": "Eighth College",
+      "type": "study",
+      "x": 1429,
+      "y": 1644,
+      "graphNode": ""
+    },
+    {
+      "id": "p10",
+      "name": "音乐学院",
+      "nameEn": "School of Music",
+      "type": "study",
+      "x": 990,
+      "y": 2026,
+      "graphNode": ""
+    },
+    {
+      "id": "p11",
+      "name": "神仙湖",
+      "nameEn": "Fairy Lake",
+      "type": "study",
+      "x": 1247,
+      "y": 918,
+      "graphNode": ""
+    },
+    {
+      "id": "p12",
+      "name": "科研楼",
+      "nameEn": "Research Complex",
+      "type": "study",
+      "x": 1884,
+      "y": 2357,
+      "graphNode": ""
+    },
+    {
+      "id": "p13",
+      "name": "钟楼",
+      "nameEn": "Bell Tower",
+      "type": "study",
+      "x": 2037,
+      "y": 2600,
+      "graphNode": ""
+    },
+    {
+      "id": "p14",
+      "name": "西门",
+      "nameEn": "West Gate",
+      "type": "other",
+      "x": 1428,
+      "y": 2441,
+      "graphNode": ""
+    },
+    {
+      "id": "p15",
+      "name": "综合运动馆",
+      "nameEn": "Sports Complex",
+      "type": "sport",
+      "x": 1427,
+      "y": 2809,
+      "graphNode": ""
+    },
+    {
+      "id": "p16",
+      "name": "大学体育馆",
+      "nameEn": "University Sorts Hall",
+      "type": "sport",
+      "x": 1758,
+      "y": 2898,
+      "graphNode": ""
+    },
+    {
+      "id": "p17",
+      "name": "老南门",
+      "nameEn": "Old Souse Gate",
+      "type": "other",
+      "x": 1916,
+      "y": 3271,
+      "graphNode": ""
+    },
+    {
+      "id": "p18",
+      "name": "知新楼",
+      "nameEn": "Zhi Xin Building",
+      "type": "study",
+      "x": 2188,
+      "y": 2955,
+      "graphNode": ""
+    },
+    {
+      "id": "p19",
+      "name": "道远楼",
+      "nameEn": "Dao Yuan Building",
+      "type": "study",
+      "x": 2217,
+      "y": 3204,
+      "graphNode": ""
+    },
+    {
+      "id": "p20",
+      "name": "图书馆",
+      "nameEn": "Library",
+      "type": "study",
+      "x": 2502,
+      "y": 3012,
+      "graphNode": ""
+    },
+    {
+      "id": "p21",
+      "name": "志仁楼",
+      "nameEn": "Zhi Ren Building",
+      "type": "study",
+      "x": 2553,
+      "y": 2519,
+      "graphNode": ""
+    },
+    {
+      "id": "p22",
+      "name": "诚道楼",
+      "nameEn": "Cheng Dao Building",
+      "type": "study",
+      "x": 2712,
+      "y": 2612,
+      "graphNode": ""
+    },
+    {
+      "id": "p23",
+      "name": "乐天楼",
+      "nameEn": "Le Tian Building",
+      "type": "study",
+      "x": 2753,
+      "y": 2451,
+      "graphNode": ""
+    },
+    {
+      "id": "p24",
+      "name": "逸夫书院（西座）",
+      "nameEn": "Shaw College(West Block)",
+      "type": "study",
+      "x": 3068,
+      "y": 2446,
+      "graphNode": ""
+    },
+    {
+      "id": "p25",
+      "name": "逸夫书院（东座)",
+      "nameEn": "Shaw College(East Block)",
+      "type": "study",
+      "x": 3195,
+      "y": 2742,
+      "graphNode": ""
+    },
+    {
+      "id": "p26",
+      "name": "涂辉龙楼",
+      "nameEn": "H.L.Tu Building",
+      "type": "study",
+      "x": 3271,
+      "y": 3151,
+      "graphNode": ""
+    },
+    {
+      "id": "p27",
+      "name": "李贤义楼",
+      "nameEn": "Lee Yin Building",
+      "type": "study",
+      "x": 3580,
+      "y": 3472,
+      "graphNode": ""
+    },
+    {
+      "id": "p28",
+      "name": "学生中心",
+      "nameEn": "Student Center",
+      "type": "study",
+      "x": 3871,
+      "y": 2843,
+      "graphNode": ""
+    },
+    {
+      "id": "p29",
+      "name": "新图书馆",
+      "nameEn": "New Library",
+      "type": "study",
+      "x": 4379,
+      "y": 2964,
+      "graphNode": ""
+    },
+    {
+      "id": "p30",
+      "name": "张凌斌楼",
+      "nameEn": "Zhang Ling Bin Building",
+      "type": "study",
+      "x": 3990,
+      "y": 3436,
+      "graphNode": ""
+    },
+    {
+      "id": "p31",
+      "name": "教学楼C",
+      "nameEn": "Teaching C",
+      "type": "study",
+      "x": 4503,
+      "y": 3549,
+      "graphNode": ""
+    },
+    {
+      "id": "p32",
+      "name": "教学楼B",
+      "nameEn": "Teaching B",
+      "type": "study",
+      "x": 4919,
+      "y": 3650,
+      "graphNode": ""
+    },
+    {
+      "id": "p33",
+      "name": "教学楼A",
+      "nameEn": "Teaching A",
+      "type": "study",
+      "x": 5510,
+      "y": 3827,
+      "graphNode": ""
+    },
+    {
+      "id": "p34",
+      "name": "新南门",
+      "nameEn": "New South Gate",
+      "type": "study",
+      "x": 5153,
+      "y": 4059,
+      "graphNode": ""
+    },
+    {
+      "id": "p35",
+      "name": "综合教学楼C座",
+      "nameEn": "TxC",
+      "type": "study",
+      "x": 6099,
+      "y": 3664,
+      "graphNode": ""
+    },
+    {
+      "id": "p36",
+      "name": "综合教学楼B座",
+      "nameEn": "TxB",
+      "type": "study",
+      "x": 6139,
+      "y": 3956,
+      "graphNode": ""
+    },
+    {
+      "id": "p37",
+      "name": "综合教学楼A座",
+      "nameEn": "TxA",
+      "type": "study",
+      "x": 6528,
+      "y": 4055,
+      "graphNode": ""
+    },
+    {
+      "id": "p38",
+      "name": "综合教学楼D座",
+      "nameEn": "TxD",
+      "type": "study",
+      "x": 6538,
+      "y": 3802,
+      "graphNode": ""
+    },
+    {
+      "id": "p39",
+      "name": "行政楼",
+      "nameEn": "Administration Building",
+      "type": "study",
+      "x": 5336,
+      "y": 3212,
+      "graphNode": ""
+    },
+    {
+      "id": "p40",
+      "name": "逸夫国际会议中心",
+      "nameEn": "Run Run Shaw International Conference Center",
+      "type": "study",
+      "x": 6100,
+      "y": 3247,
+      "graphNode": ""
+    },
+    {
+      "id": "p41",
+      "name": "礼文堂",
+      "nameEn": "Liwen Hall",
+      "type": "study",
+      "x": 6572,
+      "y": 3501,
+      "graphNode": ""
+    },
+    {
+      "id": "p42",
+      "name": "会议楼1",
+      "nameEn": "Conference Complex1",
+      "type": "study",
+      "x": 6580,
+      "y": 3263,
+      "graphNode": ""
+    },
+    {
+      "id": "p43",
+      "name": "会议楼2",
+      "nameEn": "Conference Complex2",
+      "type": "study",
+      "x": 6186,
+      "y": 2970,
+      "graphNode": ""
+    },
+    {
+      "id": "p44",
+      "name": "东门",
+      "nameEn": "East Gate",
+      "type": "study",
+      "x": 6882,
+      "y": 3834,
+      "graphNode": ""
+    }
+  ]
+}

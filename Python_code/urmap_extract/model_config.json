@@ -1,0 +1,21 @@
+{
+  "_comment": "URMap2：81 条路径、63 个节点（44 个 POI + 19 个中间节点）；只有 44 个 POI 可作为 O/D，中间节点只当路口。时间标定：道扬→祥波 491.2 ≈ 2 分钟 => 245.6 单位/分钟；无名字路径的端点匹配容差 60。",
+  "paths_file": "paths_urmap2.json",
+  "pois_file": "pois_urmap2.json",
+  "units_per_min": 245.6,
+  "time_step_min": 0.2,
+  "snap_tol": 60,
+  "calib_from": "道扬书院",
+  "calib_to": "祥波书院",
+  "calib_min": 2.0,
+  "T_unit": "min",
+  "O1": "厚含书院",
+  "D1": "图书馆",
+  "O2": "学勤书院",
+  "D2": "音乐学院",
+  "T1": 30,
+  "T2": 30,
+  "ws1": 0.5, "wc1": 0.5,
+  "ws2": 0.5, "wc2": 0.5,
+  "scenery_mode": "scenery"
+}

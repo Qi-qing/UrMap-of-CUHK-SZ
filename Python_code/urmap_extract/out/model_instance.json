@@ -1,0 +1,1475 @@
+{
+  "meta": {
+    "source_paths": "/Users/fushenming/Desktop/URMap2-model/urmap_extract/paths_urmap2.json",
+    "source_pois": "/Users/fushenming/Desktop/URMap2-model/urmap_extract/pois_urmap2.json",
+    "n_nodes": 63,
+    "n_edges": 81,
+    "component": 1,
+    "units_per_min": 245.6,
+    "time_step_min": 0.2,
+    "units_per_step": 49.120000000000005,
+    "snap_tol": 60.0,
+    "T_unit": "min",
+    "dist_steps": {
+      "O1D1": 100.0,
+      "O2D2": 70.0,
+      "O1O2": 19.0,
+      "D1D2": 49.0
+    },
+    "dist_min": {
+      "O1D1": 20.0,
+      "O2D2": 14.0,
+      "O1O2": 3.8,
+      "D1D2": 9.8
+    },
+    "feasible": true,
+    "scenery_mode": "scenery"
+  },
+  "nodes": [
+    {
+      "id": "p1",
+      "name": "厚含书院",
+      "x": 3833,
+      "y": 664,
+      "kind": "poi"
+    },
+    {
+      "id": "p2",
+      "name": "永平书院",
+      "x": 3538,
+      "y": 521,
+      "kind": "poi"
+    },
+    {
+      "id": "p3",
+      "name": "北门",
+      "x": 3698,
+      "y": 957,
+      "kind": "poi"
+    },
+    {
+      "id": "p4",
+      "name": "思廷书院",
+      "x": 2981,
+      "y": 938,
+      "kind": "poi"
+    },
+    {
+      "id": "p5",
+      "name": "学勤书院",
+      "x": 3281,
+      "y": 1040,
+      "kind": "poi"
+    },
+    {
+      "id": "p6",
+      "name": "服务中心",
+      "x": 2815,
+      "y": 745,
+      "kind": "poi"
+    },
+    {
+      "id": "p7",
+      "name": "道扬书院",
+      "x": 2529,
+      "y": 1122,
+      "kind": "poi"
+    },
+    {
+      "id": "p8",
+      "name": "祥波书院",
+      "x": 2659,
+      "y": 1499,
+      "kind": "poi"
+    },
+    {
+      "id": "p9",
+      "name": "第八书院",
+      "x": 1429,
+      "y": 1644,
+      "kind": "poi"
+    },
+    {
+      "id": "p10",
+      "name": "音乐学院",
+      "x": 990,
+      "y": 2026,
+      "kind": "poi"
+    },
+    {
+      "id": "p11",
+      "name": "神仙湖",
+      "x": 1247,
+      "y": 918,
+      "kind": "poi"
+    },
+    {
+      "id": "p12",
+      "name": "科研楼",
+      "x": 1884,
+      "y": 2357,
+      "kind": "poi"
+    },
+    {
+      "id": "p13",
+      "name": "钟楼",
+      "x": 2037,
+      "y": 2600,
+      "kind": "poi"
+    },
+    {
+      "id": "p14",
+      "name": "西门",
+      "x": 1428,
+      "y": 2441,
+      "kind": "poi"
+    },
+    {
+      "id": "p15",
+      "name": "综合运动馆",
+      "x": 1427,
+      "y": 2809,
+      "kind": "poi"
+    },
+    {
+      "id": "p16",
+      "name": "大学体育馆",
+      "x": 1758,
+      "y": 2898,
+      "kind": "poi"
+    },
+    {
+      "id": "p17",
+      "name": "老南门",
+      "x": 1916,
+      "y": 3271,
+      "kind": "poi"
+    },
+    {
+      "id": "p18",
+      "name": "知新楼",
+      "x": 2188,
+      "y": 2955,
+      "kind": "poi"
+    },
+    {
+      "id": "p19",
+      "name": "道远楼",
+      "x": 2217,
+      "y": 3204,
+      "kind": "poi"
+    },
+    {
+      "id": "p20",
+      "name": "图书馆",
+      "x": 2502,
+      "y": 3012,
+      "kind": "poi"
+    },
+    {
+      "id": "p21",
+      "name": "志仁楼",
+      "x": 2553,
+      "y": 2519,
+      "kind": "poi"
+    },
+    {
+      "id": "p22",
+      "name": "诚道楼",
+      "x": 2712,
+      "y": 2612,
+      "kind": "poi"
+    },
+    {
+      "id": "p23",
+      "name": "乐天楼",
+      "x": 2753,
+      "y": 2451,
+      "kind": "poi"
+    },
+    {
+      "id": "p24",
+      "name": "逸夫书院（西座）",
+      "x": 3068,
+      "y": 2446,
+      "kind": "poi"
+    },
+    {
+      "id": "p25",
+      "name": "逸夫书院（东座)",
+      "x": 3195,
+      "y": 2742,
+      "kind": "poi"
+    },
+    {
+      "id": "p26",
+      "name": "涂辉龙楼",
+      "x": 3271,
+      "y": 3151,
+      "kind": "poi"
+    },
+    {
+      "id": "p27",
+      "name": "李贤义楼",
+      "x": 3580,
+      "y": 3472,
+      "kind": "poi"
+    },
+    {
+      "id": "p28",
+      "name": "学生中心",
+      "x": 3871,
+      "y": 2843,
+      "kind": "poi"
+    },
+    {
+      "id": "p29",
+      "name": "新图书馆",
+      "x": 4379,
+      "y": 2964,
+      "kind": "poi"
+    },
+    {
+      "id": "p30",
+      "name": "张凌斌楼",
+      "x": 3990,
+      "y": 3436,
+      "kind": "poi"
+    },
+    {
+      "id": "p31",
+      "name": "教学楼C",
+      "x": 4503,
+      "y": 3549,
+      "kind": "poi"
+    },
+    {
+      "id": "p32",
+      "name": "教学楼B",
+      "x": 4919,
+      "y": 3650,
+      "kind": "poi"
+    },
+    {
+      "id": "p33",
+      "name": "教学楼A",
+      "x": 5510,
+      "y": 3827,
+      "kind": "poi"
+    },
+    {
+      "id": "p34",
+      "name": "新南门",
+      "x": 5153,
+      "y": 4059,
+      "kind": "poi"
+    },
+    {
+      "id": "p35",
+      "name": "综合教学楼C座",
+      "x": 6099,
+      "y": 3664,
+      "kind": "poi"
+    },
+    {
+      "id": "p36",
+      "name": "综合教学楼B座",
+      "x": 6139,
+      "y": 3956,
+      "kind": "poi"
+    },
+    {
+      "id": "p37",
+      "name": "综合教学楼A座",
+      "x": 6528,
+      "y": 4055,
+      "kind": "poi"
+    },
+    {
+      "id": "p38",
+      "name": "综合教学楼D座",
+      "x": 6538,
+      "y": 3802,
+      "kind": "poi"
+    },
+    {
+      "id": "p39",
+      "name": "行政楼",
+      "x": 5336,
+      "y": 3212,
+      "kind": "poi"
+    },
+    {
+      "id": "p40",
+      "name": "逸夫国际会议中心",
+      "x": 6100,
+      "y": 3247,
+      "kind": "poi"
+    },
+    {
+      "id": "p41",
+      "name": "礼文堂",
+      "x": 6572,
+      "y": 3501,
+      "kind": "poi"
+    },
+    {
+      "id": "p42",
+      "name": "会议楼1",
+      "x": 6580,
+      "y": 3263,
+      "kind": "poi"
+    },
+    {
+      "id": "p43",
+      "name": "会议楼2",
+      "x": 6186,
+      "y": 2970,
+      "kind": "poi"
+    },
+    {
+      "id": "p44",
+      "name": "东门",
+      "x": 6882,
+      "y": 3834,
+      "kind": "poi"
+    },
+    {
+      "id": "p50",
+      "name": "p50",
+      "x": 3377,
+      "y": 782,
+      "kind": "junction"
+    },
+    {
+      "id": "p51",
+      "name": "p51",
+      "x": 3134,
+      "y": 962,
+      "kind": "junction"
+    },
+    {
+      "id": "p52",
+      "name": "p52",
+      "x": 2732,
+      "y": 1271,
+      "kind": "junction"
+    },
+    {
+      "id": "祥波门",
+      "name": "祥波门",
+      "x": 2498,
+      "y": 1376,
+      "kind": "junction"
+    },
+    {
+      "id": "音乐学院站",
+      "name": "音乐学院站",
+      "x": 1554,
+      "y": 2030,
+      "kind": "junction"
+    },
+    {
+      "id": "p53",
+      "name": "p53",
+      "x": 1490,
+      "y": 2387,
+      "kind": "junction"
+    },
+    {
+      "id": "科研楼体育馆站",
+      "name": "科研楼体育馆站",
+      "x": 1886,
+      "y": 2732,
+      "kind": "junction"
+    },
+    {
+      "id": "p49",
+      "name": "p49",
+      "x": 2383,
+      "y": 2921,
+      "kind": "junction"
+    },
+    {
+      "id": "道远楼东",
+      "name": "道远楼东",
+      "x": 2556,
+      "y": 3211,
+      "kind": "junction"
+    },
+    {
+      "id": "p48",
+      "name": "p48",
+      "x": 2579,
+      "y": 2753,
+      "kind": "junction"
+    },
+    {
+      "id": "p56",
+      "name": "p56",
+      "x": 2078,
+      "y": 2833,
+      "kind": "junction"
+    },
+    {
+      "id": "逸夫书院站",
+      "name": "逸夫书院站",
+      "x": 3264,
+      "y": 2609,
+      "kind": "junction"
+    },
+    {
+      "id": "p57",
+      "name": "p57",
+      "x": 2839,
+      "y": 2841,
+      "kind": "junction"
+    },
+    {
+      "id": "p58",
+      "name": "p58",
+      "x": 3711,
+      "y": 3098,
+      "kind": "junction"
+    },
+    {
+      "id": "p59",
+      "name": "p59",
+      "x": 4143,
+      "y": 3183,
+      "kind": "junction"
+    },
+    {
+      "id": "p60",
+      "name": "p60",
+      "x": 4949,
+      "y": 3377,
+      "kind": "junction"
+    },
+    {
+      "id": "p61",
+      "name": "p61",
+      "x": 5272,
+      "y": 3515,
+      "kind": "junction"
+    },
+    {
+      "id": "p62",
+      "name": "p62",
+      "x": 6064,
+      "y": 3539,
+      "kind": "junction"
+    },
+    {
+      "id": "凌道扬纪念园",
+      "name": "凌道扬纪念园",
+      "x": 4353,
+      "y": 2664,
+      "kind": "junction"
+    }
+  ],
+  "edges": [
+    {
+      "id": "r1",
+      "u": "p2",
+      "v": "p1",
+      "time": 7,
+      "time_min": 1.3348,
+      "length_units": 327.8323,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 10
+    },
+    {
+      "id": "r2",
+      "u": "p1",
+      "v": "p50",
+      "time": 10,
+      "time_min": 1.9178,
+      "length_units": 471.0202,
+      "s1": 6,
+      "s2": 6,
+      "scenery": 6,
+      "comfort": 6
+    },
+    {
+      "id": "r3",
+      "u": "p2",
+      "v": "p50",
+      "time": 6,
+      "time_min": 1.2486,
+      "length_units": 306.6627,
+      "s1": 6,
+      "s2": 6,
+      "scenery": 6,
+      "comfort": 6
+    },
+    {
+      "id": "r4",
+      "u": "p50",
+      "v": "p3",
+      "time": 7,
+      "time_min": 1.4886,
+      "length_units": 365.6036,
+      "s1": 2,
+      "s2": 2,
+      "scenery": 2,
+      "comfort": 2
+    },
+    {
+      "id": "r5",
+      "u": "p50",
+      "v": "p51",
+      "time": 6,
+      "time_min": 1.2819,
+      "length_units": 314.8302,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 10
+    },
+    {
+      "id": "r6",
+      "u": "p4",
+      "v": "p51",
+      "time": 3,
+      "time_min": 0.6306,
+      "length_units": 154.8709,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 10
+    },
+    {
+      "id": "r7",
+      "u": "p5",
+      "v": "p51",
+      "time": 3,
+      "time_min": 0.6776,
+      "length_units": 166.4121,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 10
+    },
+    {
+      "id": "r8",
+      "u": "p6",
+      "v": "p4",
+      "time": 5,
+      "time_min": 1.0365,
+      "length_units": 254.5683,
+      "s1": 7,
+      "s2": 7,
+      "scenery": 7,
+      "comfort": 10
+    },
+    {
+      "id": "r9",
+      "u": "p51",
+      "v": "p52",
+      "time": 10,
+      "time_min": 2.0827,
+      "length_units": 511.5223,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 10
+    },
+    {
+      "id": "r10",
+      "u": "p7",
+      "v": "p52",
+      "time": 5,
+      "time_min": 1.0253,
+      "length_units": 251.8134,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 10
+    },
+    {
+      "id": "r11",
+      "u": "p8",
+      "v": "p52",
+      "time": 5,
+      "time_min": 0.9748,
+      "length_units": 239.4013,
+      "s1": 9,
+      "s2": 9,
+      "scenery": 9,
+      "comfort": 9
+    },
+    {
+      "id": "r12",
+      "u": "p52",
+      "v": "祥波门",
+      "time": 5,
+      "time_min": 1.0443,
+      "length_units": 256.4781,
+      "s1": 7,
+      "s2": 7,
+      "scenery": 7,
+      "comfort": 8
+    },
+    {
+      "id": "r13",
+      "u": "祥波门",
+      "v": "音乐学院站",
+      "time": 36,
+      "time_min": 7.2493,
+      "length_units": 1780.4382,
+      "s1": 3,
+      "s2": 3,
+      "scenery": 3,
+      "comfort": 5
+    },
+    {
+      "id": "r14",
+      "u": "p9",
+      "v": "p10",
+      "time": 15,
+      "time_min": 2.9869,
+      "length_units": 733.5753,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 9
+    },
+    {
+      "id": "r15",
+      "u": "音乐学院站",
+      "v": "p10",
+      "time": 16,
+      "time_min": 3.2094,
+      "length_units": 788.2214,
+      "s1": 8,
+      "s2": 8,
+      "scenery": 8,
+      "comfort": 8
+    },
+    {
+      "id": "r16",
+      "u": "音乐学院站",
+      "v": "p53",
+      "time": 7,
+      "time_min": 1.4932,
+      "length_units": 366.7206,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 4
+    },
+    {
+      "id": "r17",
+      "u": "p53",
+      "v": "p14",
+      "time": 2,
+      "time_min": 0.3348,
+      "length_units": 82.2192,
+      "s1": 1,
+      "s2": 1,
+      "scenery": 1,
+      "comfort": 1
+    },
+    {
+      "id": "r18",
+      "u": "p53",
+      "v": "p12",
+      "time": 16,
+      "time_min": 3.1458,
+      "length_units": 772.606,
+      "s1": 7,
+      "s2": 7,
+      "scenery": 7,
+      "comfort": 7
+    },
+    {
+      "id": "r19",
+      "u": "p53",
+      "v": "科研楼体育馆站",
+      "time": 11,
+      "time_min": 2.1749,
+      "length_units": 534.157,
+      "s1": 6,
+      "s2": 6,
+      "scenery": 6,
+      "comfort": 7
+    },
+    {
+      "id": "r20",
+      "u": "科研楼体育馆站",
+      "v": "p13",
+      "time": 5,
+      "time_min": 1.0376,
+      "length_units": 254.8359,
+      "s1": 8,
+      "s2": 8,
+      "scenery": 8,
+      "comfort": 8
+    },
+    {
+      "id": "r21",
+      "u": "科研楼体育馆站",
+      "v": "p16",
+      "time": 4,
+      "time_min": 0.8535,
+      "length_units": 209.6187,
+      "s1": 8,
+      "s2": 8,
+      "scenery": 8,
+      "comfort": 10
+    },
+    {
+      "id": "r22",
+      "u": "p15",
+      "v": "p16",
+      "time": 7,
+      "time_min": 1.3956,
+      "length_units": 342.7565,
+      "s1": 6,
+      "s2": 6,
+      "scenery": 6,
+      "comfort": 10
+    },
+    {
+      "id": "r23",
+      "u": "p12",
+      "v": "科研楼体育馆站",
+      "time": 11,
+      "time_min": 2.2993,
+      "length_units": 564.7018,
+      "s1": 7,
+      "s2": 7,
+      "scenery": 7,
+      "comfort": 8
+    },
+    {
+      "id": "r24",
+      "u": "科研楼体育馆站",
+      "v": "p49",
+      "time": 11,
+      "time_min": 2.1689,
+      "length_units": 532.6725,
+      "s1": 4,
+      "s2": 4,
+      "scenery": 4,
+      "comfort": 3
+    },
+    {
+      "id": "r25",
+      "u": "p49",
+      "v": "p18",
+      "time": 5,
+      "time_min": 0.9063,
+      "length_units": 222.5823,
+      "s1": 6,
+      "s2": 6,
+      "scenery": 6,
+      "comfort": 4
+    },
+    {
+      "id": "r26",
+      "u": "p49",
+      "v": "p20",
+      "time": 5,
+      "time_min": 0.9368,
+      "length_units": 230.069,
+      "s1": 6,
+      "s2": 6,
+      "scenery": 6,
+      "comfort": 10
+    },
+    {
+      "id": "r27",
+      "u": "道远楼东",
+      "v": "p19",
+      "time": 8,
+      "time_min": 1.5291,
+      "length_units": 375.5559,
+      "s1": 6,
+      "s2": 6,
+      "scenery": 6,
+      "comfort": 10
+    },
+    {
+      "id": "r28",
+      "u": "p49",
+      "v": "道远楼东",
+      "time": 11,
+      "time_min": 2.234,
+      "length_units": 548.6685,
+      "s1": 3,
+      "s2": 3,
+      "scenery": 3,
+      "comfort": 5
+    },
+    {
+      "id": "r29",
+      "u": "p48",
+      "v": "p49",
+      "time": 5,
+      "time_min": 1.0511,
+      "length_units": 258.1472,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 6
+    },
+    {
+      "id": "r30",
+      "u": "p21",
+      "v": "p48",
+      "time": 5,
+      "time_min": 0.9586,
+      "length_units": 235.44,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 10
+    },
+    {
+      "id": "r31",
+      "u": "p23",
+      "v": "p48",
+      "time": 7,
+      "time_min": 1.3313,
+      "length_units": 326.9557,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 10
+    },
+    {
+      "id": "r32",
+      "u": "p22",
+      "v": "p48",
+      "time": 4,
+      "time_min": 0.7892,
+      "length_units": 193.8298,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 10
+    },
+    {
+      "id": "r33",
+      "u": "科研楼体育馆站",
+      "v": "p56",
+      "time": 4,
+      "time_min": 0.8833,
+      "length_units": 216.9447,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r34",
+      "u": "p49",
+      "v": "p56",
+      "time": 6,
+      "time_min": 1.2925,
+      "length_units": 317.4413,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r35",
+      "u": "p56",
+      "v": "p17",
+      "time": 14,
+      "time_min": 2.7311,
+      "length_units": 670.752,
+      "s1": 4,
+      "s2": 4,
+      "scenery": 4,
+      "comfort": 3
+    },
+    {
+      "id": "r36",
+      "u": "道远楼东",
+      "v": "逸夫书院站",
+      "time": 20,
+      "time_min": 4.0861,
+      "length_units": 1003.5533,
+      "s1": 8,
+      "s2": 8,
+      "scenery": 8,
+      "comfort": 2
+    },
+    {
+      "id": "r37",
+      "u": "逸夫书院站",
+      "v": "p25",
+      "time": 3,
+      "time_min": 0.6101,
+      "length_units": 149.8332,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 4
+    },
+    {
+      "id": "r38",
+      "u": "逸夫书院站",
+      "v": "p24",
+      "time": 5,
+      "time_min": 1.038,
+      "length_units": 254.9216,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r39",
+      "u": "p49",
+      "v": "p57",
+      "time": 10,
+      "time_min": 2.0895,
+      "length_units": 513.1921,
+      "s1": 4,
+      "s2": 4,
+      "scenery": 4,
+      "comfort": 5
+    },
+    {
+      "id": "r40",
+      "u": "p57",
+      "v": "道远楼东",
+      "time": 10,
+      "time_min": 1.9192,
+      "length_units": 471.3544,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r41",
+      "u": "p57",
+      "v": "p24",
+      "time": 10,
+      "time_min": 2.0521,
+      "length_units": 504.005,
+      "s1": 7,
+      "s2": 7,
+      "scenery": 7,
+      "comfort": 2
+    },
+    {
+      "id": "r42",
+      "u": "p57",
+      "v": "p25",
+      "time": 10,
+      "time_min": 1.902,
+      "length_units": 467.1317,
+      "s1": 7,
+      "s2": 7,
+      "scenery": 7,
+      "comfort": 2
+    },
+    {
+      "id": "r43",
+      "u": "p57",
+      "v": "p26",
+      "time": 16,
+      "time_min": 3.1441,
+      "length_units": 772.1862,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 5
+    },
+    {
+      "id": "r44",
+      "u": "p57",
+      "v": "p58",
+      "time": 19,
+      "time_min": 3.7062,
+      "length_units": 910.2427,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 5
+    },
+    {
+      "id": "r45",
+      "u": "p58",
+      "v": "p28",
+      "time": 6,
+      "time_min": 1.2534,
+      "length_units": 307.8455,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 5
+    },
+    {
+      "id": "r46",
+      "u": "p58",
+      "v": "p27",
+      "time": 12,
+      "time_min": 2.4548,
+      "length_units": 602.9097,
+      "s1": 8,
+      "s2": 8,
+      "scenery": 8,
+      "comfort": 5
+    },
+    {
+      "id": "r47",
+      "u": "p58",
+      "v": "p30",
+      "time": 11,
+      "time_min": 2.1922,
+      "length_units": 538.4125,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 8
+    },
+    {
+      "id": "r48",
+      "u": "p58",
+      "v": "p59",
+      "time": 10,
+      "time_min": 1.984,
+      "length_units": 487.2825,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 8
+    },
+    {
+      "id": "r49",
+      "u": "p59",
+      "v": "p29",
+      "time": 7,
+      "time_min": 1.4966,
+      "length_units": 367.5688,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 6
+    },
+    {
+      "id": "r50",
+      "u": "p59",
+      "v": "p30",
+      "time": 10,
+      "time_min": 2.054,
+      "length_units": 504.4637,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 10
+    },
+    {
+      "id": "r51",
+      "u": "p59",
+      "v": "p31",
+      "time": 12,
+      "time_min": 2.3003,
+      "length_units": 564.9545,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 10
+    },
+    {
+      "id": "r52",
+      "u": "p59",
+      "v": "p60",
+      "time": 17,
+      "time_min": 3.3956,
+      "length_units": 833.9492,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 10
+    },
+    {
+      "id": "r53",
+      "u": "p60",
+      "v": "p29",
+      "time": 14,
+      "time_min": 2.8821,
+      "length_units": 707.8542,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 10
+    },
+    {
+      "id": "r54",
+      "u": "p60",
+      "v": "p32",
+      "time": 6,
+      "time_min": 1.1183,
+      "length_units": 274.6434,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 10
+    },
+    {
+      "id": "r55",
+      "u": "p60",
+      "v": "p61",
+      "time": 7,
+      "time_min": 1.4429,
+      "length_units": 354.3796,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 10
+    },
+    {
+      "id": "r56",
+      "u": "p39",
+      "v": "p61",
+      "time": 6,
+      "time_min": 1.2609,
+      "length_units": 309.6853,
+      "s1": 9,
+      "s2": 9,
+      "scenery": 9,
+      "comfort": 8
+    },
+    {
+      "id": "r57",
+      "u": "p61",
+      "v": "p34",
+      "time": 11,
+      "time_min": 2.2599,
+      "length_units": 555.0288,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r58",
+      "u": "p61",
+      "v": "p33",
+      "time": 11,
+      "time_min": 2.1704,
+      "length_units": 533.0586,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r59",
+      "u": "p61",
+      "v": "p62",
+      "time": 17,
+      "time_min": 3.3781,
+      "length_units": 829.6561,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r60",
+      "u": "p62",
+      "v": "p33",
+      "time": 17,
+      "time_min": 3.3455,
+      "length_units": 821.6519,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r61",
+      "u": "p40",
+      "v": "p62",
+      "time": 6,
+      "time_min": 1.1979,
+      "length_units": 294.2108,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r62",
+      "u": "p62",
+      "v": "p35",
+      "time": 3,
+      "time_min": 0.5285,
+      "length_units": 129.8075,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r63",
+      "u": "p35",
+      "v": "p36",
+      "time": 6,
+      "time_min": 1.2,
+      "length_units": 294.727,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r64",
+      "u": "p35",
+      "v": "p38",
+      "time": 9,
+      "time_min": 1.8737,
+      "length_units": 460.1793,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r65",
+      "u": "p38",
+      "v": "p37",
+      "time": 5,
+      "time_min": 0.998,
+      "length_units": 245.1,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r66",
+      "u": "p36",
+      "v": "p37",
+      "time": 8,
+      "time_min": 1.6344,
+      "length_units": 401.4,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r67",
+      "u": "p38",
+      "v": "p36",
+      "time": 9,
+      "time_min": 1.7414,
+      "length_units": 427.688,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r68",
+      "u": "p35",
+      "v": "p37",
+      "time": 12,
+      "time_min": 2.3634,
+      "length_units": 580.4498,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r69",
+      "u": "p43",
+      "v": "p40",
+      "time": 6,
+      "time_min": 1.181,
+      "length_units": 290.0431,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r70",
+      "u": "p42",
+      "v": "p41",
+      "time": 5,
+      "time_min": 0.9696,
+      "length_units": 238.1344,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r71",
+      "u": "p40",
+      "v": "p42",
+      "time": 10,
+      "time_min": 2.0307,
+      "length_units": 498.7373,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r72",
+      "u": "p40",
+      "v": "p41",
+      "time": 11,
+      "time_min": 2.2993,
+      "length_units": 564.713,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r73",
+      "u": "p42",
+      "v": "p43",
+      "time": 13,
+      "time_min": 2.5301,
+      "length_units": 621.3936,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r74",
+      "u": "p41",
+      "v": "p62",
+      "time": 13,
+      "time_min": 2.6012,
+      "length_units": 638.8452,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r75",
+      "u": "p62",
+      "v": "p44",
+      "time": 18,
+      "time_min": 3.6674,
+      "length_units": 900.7208,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r76",
+      "u": "p37",
+      "v": "p44",
+      "time": 11,
+      "time_min": 2.2007,
+      "length_units": 540.5024,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r77",
+      "u": "p41",
+      "v": "p44",
+      "time": 11,
+      "time_min": 2.1804,
+      "length_units": 535.5126,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r78",
+      "u": "p28",
+      "v": "凌道扬纪念园",
+      "time": 14,
+      "time_min": 2.7616,
+      "length_units": 678.2574,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r79",
+      "u": "p29",
+      "v": "凌道扬纪念园",
+      "time": 10,
+      "time_min": 1.9084,
+      "length_units": 468.7142,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r80",
+      "u": "p28",
+      "v": "p29",
+      "time": 12,
+      "time_min": 2.48,
+      "length_units": 609.0869,
+      "s1": 5,
+      "s2": 5,
+      "scenery": 5,
+      "comfort": 5
+    },
+    {
+      "id": "r81",
+      "u": "p11",
+      "v": "p9",
+      "time": 15,
+      "time_min": 3.0475,
+      "length_units": 748.4651,
+      "s1": 10,
+      "s2": 10,
+      "scenery": 10,
+      "comfort": 10
+    }
+  ],
+  "O": [
+    "p1",
+    "p5"
+  ],
+  "D": [
+    "p20",
+    "p10"
+  ],
+  "T": [
+    150,
+    150
+  ],
+  "w_s": [
+    0.5,
+    0.5
+  ],
+  "w_c": [
+    0.5,
+    0.5
+  ],
+  "names": {
+    "O": [
+      "厚含书院",
+      "学勤书院"
+    ],
+    "D": [
+      "图书馆",
+      "音乐学院"
+    ]
+  }
+}
